@@ -1,0 +1,6 @@
+dist/
+data/build/
+fixtures/
+pnpm-lock.yaml
+test-results/
+playwright-report/

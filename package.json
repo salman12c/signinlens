@@ -1,0 +1,64 @@
+{
+  "name": "signinlens",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Offline, zero-trust Entra ID sign-in log explainer for SOC analysts. No sign-in data ever leaves the browser.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "pnpm build:full && pnpm build:lite",
+    "build:full": "vite build --mode full",
+    "build:lite": "vite build --mode lite",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "e2e": "playwright test",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "check:fixtures": "node scripts/check-fixtures.mjs",
+    "check:size": "node scripts/check-size.mjs",
+    "prepare": "simple-git-hooks"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "node scripts/check-fixtures.mjs --staged"
+  },
+  "dependencies": {
+    "papaparse": "^5.7.2",
+    "svelte": "^5.62.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@tsconfig/svelte": "^5.0.9",
+    "@types/node": "^24.19.5",
+    "@types/papaparse": "^5.5.3",
+    "eslint": "^10.17.0",
+    "eslint-plugin-svelte": "^3.24.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-svelte": "^4.2.0",
+    "simple-git-hooks": "^2.14.0",
+    "svelte-check": "^4.8.1",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vite": "^8.4.4",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ],
+    "ignoredBuiltDependencies": [
+      "simple-git-hooks"
+    ]
+  }
+}
