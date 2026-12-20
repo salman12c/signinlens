@@ -50,6 +50,14 @@ export interface TimelineRow {
   errorCode: number | null;
 }
 
+/** Optional user-supplied lists, held in worker memory only. */
+export interface LoadExtras {
+  /** The organisation's known egress: ASNs, CIDRs or IPs (see core/enrich/allowlist.ts). */
+  allowlist?: string;
+  /** Full edition: a range pack built with `pnpm range-pack`. Ignored by the lite edition. */
+  rangePack?: string;
+}
+
 export interface LoadFile {
   name: string;
   slot: Slot;
@@ -71,6 +79,8 @@ export interface LoadSummary {
   networkClasses: Record<string, number>;
   allowlistEntries: number;
   allowlistRejected: number;
+  /** Range pack (full edition): ranges loaded, lines rejected, the pack's own date. */
+  rangePack: { entries: number; rejected: number; date: string | null } | null;
   correlation: CorrelationStats & { overflowed: number };
   /** Findings overview until the findings view lands (phase 9). */
   findings: {
@@ -82,7 +92,7 @@ export interface LoadSummary {
 
 export type WorkerRequest =
   | { type: 'ping' }
-  | { type: 'load'; jobId: number; files: LoadFile[]; allowlist?: string }
+  | { type: 'load'; jobId: number; files: LoadFile[]; extras?: LoadExtras }
   | { type: 'cancel'; jobId: number }
   | { type: 'query'; reqId: number; query: Query };
 

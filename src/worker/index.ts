@@ -5,7 +5,7 @@
  * requests either.
  */
 import { loadFiles, type LoadResult } from '../core/pipeline.ts';
-import { Enricher, loadCatalogs } from '../core/enrich/enricher.ts';
+import { Enricher, loadCatalogs, parseRangePack } from '../core/enrich/enricher.ts';
 import { Allowlist } from '../core/enrich/allowlist.ts';
 import { correlate, SessionAggregator, type Correlation } from '../core/correlate/index.ts';
 import { evaluateRules, type RuleResult } from '../core/rules/index.ts';
@@ -46,11 +46,12 @@ async function load(jobId: number, msg: Extract<WorkerRequest, { type: 'load' }>
   current = { jobId, controller };
   analysed = null;
   const started = performance.now();
-  const allowlist = msg.allowlist ? Allowlist.parse(msg.allowlist) : null;
+  const allowlist = msg.extras?.allowlist ? Allowlist.parse(msg.extras.allowlist) : null;
   let lastProgress = 0;
   try {
     // Non-interactive rows are classified as they stream past, so datasets decode first.
-    const enricher = new Enricher(await loadCatalogs(), allowlist);
+    const rangePack = msg.extras?.rangePack ? await parseRangePack(msg.extras.rangePack) : null;
+    const enricher = new Enricher(await loadCatalogs(), allowlist, rangePack);
     const sink = new SessionAggregator(enricher);
     const result = await loadFiles(
       msg.files.map((f) => ({ name: f.name, slot: f.slot, data: f.file })),
@@ -102,6 +103,9 @@ async function load(jobId: number, msg: Extract<WorkerRequest, { type: 'load' }>
       networkClasses,
       allowlistEntries: allowlist?.size ?? 0,
       allowlistRejected: allowlist?.rejected.length ?? 0,
+      rangePack: rangePack
+        ? { entries: rangePack.count, rejected: rangePack.rejected.length, date: rangePack.date }
+        : null,
       correlation: { ...correlation.stats, overflowed: sink.overflowed },
       findings: {
         counts: rules.counts,

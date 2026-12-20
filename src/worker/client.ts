@@ -2,6 +2,7 @@ import AnalysisWorker from './index.ts?worker&inline';
 import type { CoverageReport } from '../core/schema/coverage.ts';
 import type { Progress } from '../core/pipeline.ts';
 import type {
+  LoadExtras,
   LoadFile,
   LoadSummary,
   Query,
@@ -99,12 +100,16 @@ export class AnalysisClient {
     });
   }
 
-  load(files: LoadFile[], callbacks: LoadCallbacks = {}): Promise<LoadOutcome> {
+  load(
+    files: LoadFile[],
+    callbacks: LoadCallbacks = {},
+    extras: LoadExtras = {},
+  ): Promise<LoadOutcome> {
     if (this.active) this.finish({ status: 'cancelled' });
     const jobId = this.nextJob++;
     return new Promise((resolve) => {
       this.active = { jobId, resolve, callbacks };
-      this.send({ type: 'load', jobId, files });
+      this.send({ type: 'load', jobId, files, extras });
     });
   }
 

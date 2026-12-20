@@ -5,9 +5,14 @@
    * commands to check it from outside.
    */
   import { BUILD_INFO } from '../edition';
+  import { dataAgeDays, dataDate, datasets } from './data-info';
 
   const b = BUILD_INFO;
   const repo = b.sourceRepo.replace(/^https:\/\/github\.com\//, '');
+  const repoUrl = `https://github.com/${repo}`;
+  const owner = repo.split('/')[0] ?? '';
+  const site = `https://${owner}.github.io/${b.edition === 'lite' ? 'signinlens-lite' : 'signinlens'}/`;
+  const age = dataAgeDays();
 </script>
 
 <article data-testid="verify">
@@ -32,7 +37,7 @@
       <dt>Built</dt>
       <dd class="mono">{b.builtAt}</dd>
       <dt>Source</dt>
-      <dd><a href={b.sourceRepo} target="_blank" rel="noopener noreferrer">{repo}</a></dd>
+      <dd><a href={repoUrl} target="_blank" rel="noopener noreferrer">{repo}</a></dd>
     </dl>
   </section>
 
@@ -55,12 +60,51 @@
   {#if b.tag}
     <section aria-labelledby="r-h">
       <h3 id="r-h">From a terminal</h3>
-      <p>Download this release's file and check it was built from the tagged source by GitHub:</p>
-      <pre>gh release download {b.tag} --repo {repo}
+      <p>
+        Download this release's file, check GitHub built it from the tagged source, and compare it
+        with what the website serves:
+      </p>
+      <pre>gh release download {b.tag} --repo {repo} --pattern 'signinlens-*.html' --pattern SHA256SUMS
 gh attestation verify signinlens-{b.edition}.html --repo {repo}
-sha256sum -c SHA256SUMS --ignore-missing</pre>
+sha256sum -c SHA256SUMS
+curl -s {site} | sha256sum</pre>
+      <p class="muted">
+        The last hash should match the <code>signinlens-{b.edition}.html</code> line in SHA256SUMS.
+      </p>
     </section>
   {/if}
+
+  <section aria-labelledby="d-h">
+    <h3 id="d-h">Bundled data</h3>
+    <p>
+      Retrieved {dataDate ?? 'unknown'}{age !== null ? ` (${age} days ago)` : ''}. Nothing is
+      downloaded at run time.
+    </p>
+    <div class="scroll">
+      <table data-testid="datasets">
+        <thead>
+          <tr>
+            <th scope="col">Dataset</th>
+            <th scope="col">Licence</th>
+            <th scope="col">Retrieved</th>
+            <th scope="col">SHA-256</th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each datasets as d (d.id)}
+            <tr>
+              <td><a href={d.source} target="_blank" rel="noopener noreferrer">{d.title}</a></td>
+              <td>
+                <a href={d.licenceUrl} target="_blank" rel="noopener noreferrer">{d.licence}</a>
+              </td>
+              <td class="mono">{d.retrieved}</td>
+              <td class="mono hash" title={d.sha256}>{d.sha256}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
+  </section>
 
   <section aria-labelledby="n-h">
     <h3 id="n-h">What this tool can't see</h3>
@@ -90,7 +134,7 @@ sha256sum -c SHA256SUMS --ignore-missing</pre>
   }
   .kv {
     display: grid;
-    grid-template-columns: max-content 1fr;
+    grid-template-columns: max-content minmax(0, 1fr);
     gap: 2px 16px;
   }
   dt {
@@ -101,6 +145,25 @@ sha256sum -c SHA256SUMS --ignore-missing</pre>
   }
   ol {
     padding-left: 1.4em;
+  }
+  .scroll {
+    overflow-x: auto;
+    margin-top: 6px;
+  }
+  table {
+    border-collapse: collapse;
+    font-size: var(--fs-sm);
+  }
+  th,
+  td {
+    text-align: left;
+    padding: 3px 10px 3px 0;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .hash {
+    word-break: break-all;
+    min-width: 22ch;
   }
   pre {
     margin-top: 6px;

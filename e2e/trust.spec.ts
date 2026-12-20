@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, workerReady } from './helpers';
 
 test('ships a strict CSP meta tag', async ({ page, openApp }) => {
@@ -35,4 +36,32 @@ test('the browser blocks a fetch attempted from the page', async ({ page, openAp
     }
   });
   expect(blocked).toBe(true);
+});
+
+test('warns when the bundled network data is over 30 days old', async ({ page, openApp }) => {
+  // The browser clock decides; the data date comes from the build's dataset manifest.
+  await page.clock.setFixedTime(new Date('2099-01-01T00:00:00Z'));
+  await openApp();
+  await expect(page.getByTestId('stale')).toContainText('days ago');
+});
+
+test('the Verify view lists the build and its bundled datasets', async ({ page, openApp }) => {
+  await openApp();
+  await page.getByTestId('verify-toggle').click();
+  const verify = page.getByTestId('verify');
+  await expect(verify).toContainText("connect-src 'none'");
+  const rows = page.getByTestId('datasets').locator('tbody tr');
+  expect(await rows.count()).toBeGreaterThan(0);
+  await expect(rows.first()).toContainText(/[0-9a-f]{64}/);
+});
+
+test('shows no data warning while the data is fresh', async ({ page, openApp }) => {
+  const lock = JSON.parse(readFileSync('data/datasets.lock.json', 'utf8')) as {
+    datasets: { retrieved: string }[];
+  };
+  const oldest = lock.datasets.map((d) => d.retrieved).sort()[0]!;
+  await page.clock.setFixedTime(new Date(Date.parse(`${oldest}T00:00:00Z`) + 86_400_000));
+  await openApp();
+  await expect(page.getByTestId('worker-status')).toHaveText('ready');
+  await expect(page.getByTestId('stale')).toHaveCount(0);
 });

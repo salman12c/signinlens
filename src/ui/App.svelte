@@ -14,13 +14,18 @@
   import FindingDetail from './FindingDetail.svelte';
   import Verify from './Verify.svelte';
   import { label, saveText, utc, utcRange } from './format';
+  import { STALE_AFTER_DAYS, dataAgeDays, dataDate } from './data-info';
 
   const client = new AnalysisClient();
+  const dataAge = dataAgeDays();
+  const releases = `https://github.com/${BUILD_INFO.sourceRepo}/releases/latest`;
   const SEV_ORDER: Severity[] = ['high', 'medium', 'low', 'info'];
 
   let workerStatus = $state<'starting' | 'ready' | 'failed'>('starting');
   let selected = $state<Record<Slot, File[]>>({ interactive: [], noninteractive: [] });
   let dragOver = $state<Slot | null>(null);
+  let allowlistFile = $state<File | null>(null);
+  let rangePackFile = $state<File | null>(null);
   let running = $state(false);
   let progress = $state<Progress | null>(null);
   let coverage = $state<CoverageReport | null>(null);
@@ -113,10 +118,18 @@
     const files = (['interactive', 'noninteractive'] as const).flatMap((slot) =>
       selected[slot].map((file) => ({ name: file.name, slot, file })),
     );
-    outcome = await client.load(files, {
-      onCoverage: (c) => (coverage = c),
-      onProgress: (p) => (progress = p),
-    });
+    const extras = {
+      allowlist: allowlistFile ? await allowlistFile.text() : undefined,
+      rangePack: rangePackFile && EDITION === 'full' ? await rangePackFile.text() : undefined,
+    };
+    outcome = await client.load(
+      files,
+      {
+        onCoverage: (c) => (coverage = c),
+        onProgress: (p) => (progress = p),
+      },
+      extras,
+    );
     running = false;
   }
 
@@ -185,7 +198,16 @@
       Verify
     </button>
   </header>
-  {#if exportError}<p class="error-bar" role="alert">{exportError}</p>{/if}
+  <div class="notices">
+    {#if dataAge !== null && dataAge > STALE_AFTER_DAYS}
+      <p class="stale-bar" role="status" data-testid="stale">
+        This build's network data is from {dataDate}, {dataAge} days ago. VPN, hosting and Tor matches
+        may be out of date.
+        <a href={releases} target="_blank" rel="noopener noreferrer">Get the latest release</a>.
+      </p>
+    {/if}
+    {#if exportError}<p class="error-bar" role="alert">{exportError}</p>{/if}
+  </div>
 
   <div class="panes">
     <section class="pane input" aria-labelledby="in-h">
@@ -219,6 +241,38 @@
             {/if}
           </label>
         {/each}
+
+        <details class="extras small">
+          <summary>Optional lists</summary>
+          <label class="extra">
+            <span class="slot-title">Your known networks</span>
+            <span class="muted">
+              Corporate VPN or proxy egress: one ASN (AS62044), CIDR or IP per line. Matching
+              sign-ins score lower; they are not hidden.
+            </span>
+            <input
+              type="file"
+              accept=".txt,.csv,text/plain,text/csv"
+              data-testid="file-allowlist"
+              onchange={(e) => (allowlistFile = e.currentTarget.files?.[0] ?? null)}
+            />
+          </label>
+          {#if EDITION === 'full'}
+            <label class="extra">
+              <span class="slot-title">Range pack</span>
+              <span class="muted">
+                Cloud, Apple Private Relay and VPN ranges that can't be bundled for licence reasons.
+                Build it on your machine with <code>pnpm range-pack</code>.
+              </span>
+              <input
+                type="file"
+                accept=".txt,text/plain"
+                data-testid="file-rangepack"
+                onchange={(e) => (rangePackFile = e.currentTarget.files?.[0] ?? null)}
+              />
+            </label>
+          {/if}
+        </details>
 
         <div class="actions">
           <button
@@ -275,6 +329,24 @@
                     .map(([k, v]) => `${k} ${v}`)
                     .join(', ')}
                 </dd>
+                {#if done.allowlistEntries || done.allowlistRejected}
+                  <dt>Known networks</dt>
+                  <dd data-testid="allowlist-summary">
+                    {done.allowlistEntries} entries{done.allowlistRejected
+                      ? `, ${done.allowlistRejected} unreadable lines ignored`
+                      : ''}
+                  </dd>
+                {/if}
+                {#if done.rangePack}
+                  <dt>Range pack</dt>
+                  <dd data-testid="rangepack-summary">
+                    {done.rangePack.entries} ranges{done.rangePack.date
+                      ? ` from ${done.rangePack.date}`
+                      : ''}{done.rangePack.rejected
+                      ? `, ${done.rangePack.rejected} unreadable lines ignored`
+                      : ''}
+                  </dd>
+                {/if}
                 <dt>Took</dt>
                 <dd>{(done.elapsedMs / 1000).toFixed(1)} s</dd>
               </dl>
@@ -468,6 +540,12 @@
     border-radius: 2px;
     padding: 0 5px;
   }
+  .stale-bar {
+    padding: 4px 12px;
+    color: var(--warn);
+    background: var(--sev-medium-bg);
+    border-bottom: 1px solid var(--border);
+  }
   .error-bar {
     padding: 4px 12px;
     color: var(--fail);
@@ -549,6 +627,18 @@
     list-style: none;
     padding: 0;
     overflow-wrap: anywhere;
+  }
+  .extras summary {
+    cursor: pointer;
+    color: var(--text-2);
+  }
+  .extra {
+    display: grid;
+    gap: 3px;
+    margin-top: 8px;
+  }
+  .extra input {
+    max-width: 100%;
   }
   .actions {
     display: flex;

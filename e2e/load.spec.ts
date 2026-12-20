@@ -168,3 +168,39 @@ test('a finding opens with its score, sign-ins, plain-English card and queries',
   expect(await trust.storage()).toEqual([]);
   expect(trust.violations).toEqual([]);
 });
+
+test('known networks and a range pack load into memory and are counted', async ({
+  page,
+  openApp,
+  trust,
+}, testInfo) => {
+  const full = testInfo.project.metadata.edition === 'full';
+  await openApp();
+  await page.getByTestId('file-interactive').setInputFiles(synthetic('interactive.csv'));
+  await page.getByText('Optional lists').click();
+  await page.getByTestId('file-allowlist').setInputFiles(synthetic('allowlist.txt'));
+  if (full) {
+    await page.getByTestId('file-rangepack').setInputFiles({
+      name: 'pack.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from(
+        '# signinlens-range-pack v1 2026-12-01\n198.51.100.0/24\tcloud\tTest cloud\nnot a range\n',
+      ),
+    });
+  } else {
+    await expect(page.getByTestId('file-rangepack')).toHaveCount(0);
+  }
+  await page.getByTestId('analyse').click();
+  await expect(page.getByTestId('outcome')).toHaveAttribute('data-status', 'done', {
+    timeout: 20_000,
+  });
+  await expect(page.getByTestId('allowlist-summary')).toContainText('2 entries');
+  if (full) {
+    await expect(page.getByTestId('rangepack-summary')).toHaveText(
+      '1 ranges from 2026-12-01, 1 unreadable lines ignored',
+    );
+  }
+  expect(trust.egress).toEqual([]);
+  expect(await trust.storage()).toEqual([]);
+  expect(trust.violations).toEqual([]);
+});
