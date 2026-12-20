@@ -45,7 +45,15 @@ jobs:
           mkdir -p .cache
           pnpm -s data:diff > .cache/diff.md
           cat .cache/diff.md >> "$GITHUB_STEP_SUMMARY"
-          if grep -q "| updated |\|exits |\|datacenter +\|(new)" .cache/diff.md; then echo "changed=true" >> "$GITHUB_OUTPUT"; else echo "changed=false" >> "$GITHUB_OUTPUT"; fi
+          # Changed means any dataset's SHA-256 differs from the lock (or the set of datasets differs).
+          changed=$(node -e '
+            const fs = require("fs");
+            const lock = JSON.parse(fs.readFileSync("data/datasets.lock.json", "utf8")).datasets;
+            const fresh = JSON.parse(fs.readFileSync("data/build/manifest.json", "utf8")).datasets;
+            const key = (ds) => ds.map((d) => d.id + ":" + d.sha256).sort().join(",");
+            console.log(key(lock) === key(fresh) ? "false" : "true");')
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          echo "Datasets changed: $changed"
       - name: Publish release and open PR
         if: steps.diff.outputs.changed == 'true'
         run: |
