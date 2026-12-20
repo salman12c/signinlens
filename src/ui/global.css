@@ -1,31 +1,74 @@
+/*
+ * Design tokens. Colours are from the SignInLens design canvas; the layout is deliberately plain:
+ * one bar, three panes, no cards. Light or dark follows the system setting.
+ */
 :root {
-  color-scheme: dark;
-  --bg: #0f1419;
-  --surface: #172029;
-  --surface-2: #1e2a35;
-  --border: #2c3a47;
-  --text: #e6edf3;
-  --text-muted: #9fb0c0;
-  --accent: #6cb6ff;
-  --ok: #57c78a;
-  --warn: #e3b341;
-  --high: #f47067;
-  --radius: 8px;
-  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace;
-}
-:root[data-theme='light'] {
   color-scheme: light;
-  --bg: #f6f8fa;
-  --surface: #ffffff;
-  --surface-2: #eef2f6;
-  --border: #d0d7de;
-  --text: #1f2328;
-  --text-muted: #57606a;
-  --accent: #0969da;
-  --ok: #1a7f37;
-  --warn: #9a6700;
-  --high: #cf222e;
+  --font:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs: 13px;
+  --fs-lg: 15px;
+  --fs-xl: 18px;
+
+  --bg: #f3f4f6;
+  --surface: #fff;
+  --sunken: #eceef1;
+  --border: #dadde3;
+  --border-strong: #c1c6ce;
+  --text: #141920;
+  --text-2: #3f4753;
+  --muted: #5a6371;
+  --accent: #0b6b62;
+  --accent-fg: #fff;
+  --accent-soft: #e0f1ee;
+  --focus: #0b6b62;
+  --sev-high: #b3261e;
+  --sev-high-bg: #fde6e3;
+  --sev-medium: #8a4a00;
+  --sev-medium-bg: #fcefd4;
+  --sev-low: #3447b0;
+  --sev-low-bg: #e6e9fb;
+  --sev-info: #4a5361;
+  --sev-info-bg: #eceef2;
+  --ok: #16703a;
+  --warn: #8a4a00;
+  --fail: #b3261e;
+  --redact: #6b3fd6;
+  --code-bg: #11161d;
+  --code-fg: #d9e1ea;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0b0e12;
+    --surface: #12161c;
+    --sunken: #0e1216;
+    --border: #252c35;
+    --border-strong: #38424e;
+    --text: #e6e9ee;
+    --text-2: #c3c9d2;
+    --muted: #949eac;
+    --accent: #43d1be;
+    --accent-fg: #04201c;
+    --accent-soft: #0f2e2a;
+    --focus: #7ee8da;
+    --sev-high: #ff8e80;
+    --sev-high-bg: #3a1613;
+    --sev-medium: #f3b64f;
+    --sev-medium-bg: #33250b;
+    --sev-low: #a5b1ff;
+    --sev-low-bg: #1c2145;
+    --sev-info: #b0b8c4;
+    --sev-info-bg: #20262e;
+    --ok: #63d690;
+    --warn: #f3b64f;
+    --fail: #ff8e80;
+    --redact: #b79bff;
+    --code-bg: #080b0f;
+  }
 }
 * {
   box-sizing: border-box;
@@ -33,17 +76,113 @@
 html,
 body {
   margin: 0;
+  height: 100%;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font);
-  font-size: 15px;
+  font-size: var(--fs);
   line-height: 1.5;
 }
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+pre {
+  margin: 0;
+}
+a {
+  color: var(--accent);
+}
 :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
 }
 code,
-pre {
+pre,
+.mono {
   font-family: var(--mono);
+  font-size: var(--fs-sm);
+}
+button {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  padding: 2px 10px;
+  min-height: 26px;
+  cursor: pointer;
+}
+button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 600;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+input[type='search'],
+input[type='text'] {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  padding: 3px 8px;
+  width: 100%;
+}
+.muted {
+  color: var(--muted);
+}
+/* Severity: always a word, colour only as a second cue. */
+.sev {
+  display: inline-block;
+  min-width: 4.6em;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-radius: 2px;
+  padding: 0 4px;
+  line-height: 18px;
+}
+.sev-high {
+  color: var(--sev-high);
+  background: var(--sev-high-bg);
+}
+.sev-medium {
+  color: var(--sev-medium);
+  background: var(--sev-medium-bg);
+}
+.sev-low {
+  color: var(--sev-low);
+  background: var(--sev-low-bg);
+}
+.sev-info {
+  color: var(--sev-info);
+  background: var(--sev-info-bg);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }

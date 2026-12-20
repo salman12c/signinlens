@@ -14,7 +14,14 @@ import { RuleContext } from '../core/rules/context.ts';
 import { Narrator } from '../core/explain/narrative.ts';
 import { markdownReport } from '../core/report/markdown.ts';
 import { findingsCsv } from '../core/report/csv.ts';
-import type { LoadSummary, Query, QueryResult, WorkerRequest, WorkerResponse } from './protocol';
+import type {
+  LoadSummary,
+  Query,
+  QueryResult,
+  TimelineRow,
+  WorkerRequest,
+  WorkerResponse,
+} from './protocol';
 
 declare const self: DedicatedWorkerGlobalScope;
 
@@ -137,6 +144,59 @@ function answer(q: Query): QueryResult {
         ? { ...n, headline: redactor.text(n.headline), text: redactor.text(n.text) }
         : n;
       return { kind: 'narrative', narrative, redacted: !!redactor };
+    }
+    case 'timeline': {
+      const f = a.rules.findings.find((x) => x.id === q.findingId);
+      if (!f) throw new Error('No such finding.');
+      const ip = (v: string | null) => (redactor ? redactor.ip(v) : v);
+      const user = (v: string | null) => (redactor ? redactor.user(v) : v);
+      const rows: TimelineRow[] = [];
+      for (const i of f.records) {
+        const r = a.load.interactive[i];
+        const e = a.correlation.enrichment[i];
+        if (!r || !e) continue;
+        rows.push({
+          kind: 'interactive',
+          record: i,
+          time: r.timestamp,
+          last: null,
+          count: 1,
+          user: user(r.upn ?? r.userId),
+          app: e.app?.name ?? r.appName,
+          ip: ip(r.ip),
+          network: e.network.name,
+          networkClass: e.network.classification?.class ?? null,
+          place: [r.geo?.city, r.geo?.country].filter(Boolean).join(', ') || null,
+          result: r.status,
+          errorCode: r.errorCode,
+        });
+      }
+      for (const ref of f.nonInteractive) {
+        const sum = a.correlation.nonInteractive[ref.summary];
+        if (!sum) continue;
+        for (const si of ref.slices) {
+          const sl = sum.slices[si];
+          if (!sl) continue;
+          const apps = Object.entries(sl.apps).sort((x, y) => y[1] - x[1]);
+          rows.push({
+            kind: 'noninteractive',
+            record: null,
+            time: sl.first,
+            last: sl.last,
+            count: sl.count,
+            user: user(sum.user),
+            app: apps.length ? apps[0]![0] + (apps.length > 1 ? ` +${apps.length - 1}` : '') : null,
+            ip: ip(sl.ip),
+            network: sl.networkName,
+            networkClass: sl.networkClass,
+            place: [sl.city, sl.country].filter(Boolean).join(', ') || null,
+            result: `${sl.successes} ok, ${sl.failures} failed`,
+            errorCode: null,
+          });
+        }
+      }
+      rows.sort((x, y) => (x.time ?? 0) - (y.time ?? 0));
+      return { kind: 'timeline', rows, redacted: !!redactor };
     }
     case 'export': {
       const s = a.summary;

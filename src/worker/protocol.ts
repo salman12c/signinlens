@@ -10,11 +10,13 @@ import type { Narrative } from '../core/explain/narrative.ts';
 export type Query =
   | { kind: 'findings'; redact: boolean }
   | { kind: 'narrative'; record: number; redact: boolean }
+  | { kind: 'timeline'; findingId: string; redact: boolean }
   | { kind: 'export'; format: 'markdown' | 'csv'; redact: boolean };
 
 export type QueryResult =
   | { kind: 'findings'; findings: Finding[]; redacted: boolean }
   | { kind: 'narrative'; narrative: Narrative; redacted: boolean }
+  | { kind: 'timeline'; rows: TimelineRow[]; redacted: boolean }
   | {
       kind: 'export';
       format: 'markdown' | 'csv';
@@ -23,6 +25,30 @@ export type QueryResult =
       text: string;
       redacted: boolean;
     };
+
+/**
+ * One line of a finding's timeline: an interactive sign-in, or a non-interactive network slice
+ * (many token requests from one network, summarised).
+ */
+export interface TimelineRow {
+  kind: 'interactive' | 'noninteractive';
+  /** Interactive record index (for the narrative query); null for non-interactive slices. */
+  record: number | null;
+  time: number | null;
+  /** Last request in a non-interactive slice. */
+  last: number | null;
+  /** Requests in a non-interactive slice; 1 for an interactive sign-in. */
+  count: number;
+  user: string | null;
+  app: string | null;
+  ip: string | null;
+  network: string | null;
+  networkClass: string | null;
+  place: string | null;
+  /** success / failure / interrupted / unknown, or "n ok, m failed" for a slice. */
+  result: string;
+  errorCode: number | null;
+}
 
 export interface LoadFile {
   name: string;
