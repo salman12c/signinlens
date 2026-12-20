@@ -82,7 +82,7 @@
   {/if}
 
   <section aria-labelledby="kql-h">
-    <h3 id="kql-h">Investigate</h3>
+    <h3 id="kql-h">KQL</h3>
     <Kql {finding} redacted={redact} />
   </section>
 

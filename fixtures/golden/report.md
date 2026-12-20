@@ -26,7 +26,7 @@ Generated 2026-12-20 00:00 UTC by SignInLens 0.0.0 (full edition, commit 0000000
 
 user-12: session signed in on BT (residential broadband), then used from M247 (VPN provider).
 
-user-12 signed in interactively at 3 Nov 2026 08:23 UTC from BT (residential broadband) in London, GB. The same session then made 5 requests from M247 (VPN provider) in Amsterdam, NL (IP ip-89), 3 Nov 2026 10:14 to 11:58 UTC. That is a different network and country, in a country this user has not signed in from before in the loaded data. MFA for all of those requests was satisfied by a claim already in the token, not performed again. None of them came from a managed or compliant device. This is consistent with a token copied from the user's device and replayed elsewhere. It is also what a laptop moving onto a VPN looks like, so ask the user first. If it was not them, revoke the user's sessions and refresh tokens and review activity from the other network.
+user-12 signed in interactively at 3 Nov 2026 08:23 UTC from BT (residential broadband) in London, GB. The same session then made 5 requests from M247 (VPN provider) in Amsterdam, NL (IP ip-89), 3 Nov 2026 10:14 to 11:58 UTC. That is a different network and country, in a country this user has not signed in from before in the loaded data. MFA for all of those requests was satisfied by a claim already in the token, not performed again. None of them came from a managed or compliant device. This is consistent with a token copied from the user's device and replayed elsewhere. A laptop moving onto a VPN or another network during the session looks the same in sign-in logs.
 
 **Why this score**
 
@@ -52,11 +52,11 @@ user-12 signed in interactively at 3 Nov 2026 08:23 UTC from BT (residential bro
 - A laptop that moves from home to the office, or onto a corporate VPN, during a session.
 - Phones switching between Wi-Fi and a mobile network.
 
-**Investigate (Microsoft Sentinel)**
+**KQL (Microsoft Sentinel)**
 
 ```kql
 // SIL-016 Token replay indicator
-// Generated offline by SignInLens. Review before running.
+// Generated offline by SignInLens; not tested against your workspace.
 // Redacted: replace each <user-NN>, <ip-NN>, <session-NN>, <id-NN> with the real value first.
 let start = datetime(2026-11-03T07:23:36Z);
 let end = datetime(2026-11-03T12:58:40Z);
@@ -86,7 +86,7 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 
 user-09 signed in to Azure CLI with no Conditional Access policy applied.
 
-user-09 signed in to Azure CLI, an administrative tool, at 4 Nov 2026 03:12 UTC (1 sign-in) and the export shows Conditional Access as "Not Applied". The export doesn't include per-policy Conditional Access detail, so we can't say which policies were checked or why none applied. Review the policies that should cover Azure CLI.
+user-09 signed in to Azure CLI, an administrative tool, at 4 Nov 2026 03:12 UTC (1 sign-in) and the export shows Conditional Access as "Not Applied". The export doesn't include per-policy Conditional Access detail, so we can't say which policies were checked or why none applied.
 
 **Why this score**
 
@@ -113,11 +113,11 @@ user-09 signed in to Azure CLI, an administrative tool, at 4 Nov 2026 03:12 UTC 
 - Policies scoped to other apps on purpose.
 - Report-only policies, which do not show as applied.
 
-**Investigate (Microsoft Sentinel)**
+**KQL (Microsoft Sentinel)**
 
 ```kql
 // SIL-006 Conditional Access not applied to a sensitive app
-// Generated offline by SignInLens. Review before running.
+// Generated offline by SignInLens; not tested against your workspace.
 // Redacted: replace each <user-NN>, <ip-NN>, <session-NN>, <id-NN> with the real value first.
 let start = datetime(2026-11-04T02:12:41Z);
 let end = datetime(2026-11-04T04:12:41Z);
@@ -146,7 +146,7 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 
 user-10 signed in with device code flow from DigitalOcean (hosting provider).
 
-user-10 completed 1 sign-in using the device code flow at 4 Nov 2026 14:20 UTC, to Microsoft Office (desktop and mobile apps), from DigitalOcean (hosting provider): 1 success. In device code phishing, the person enters a code that someone else requested, and that party receives the tokens. Confirm with the user that they started this sign-in on a device without a browser; if they did not, treat the tokens as exposed.
+user-10 completed 1 sign-in using the device code flow at 4 Nov 2026 14:20 UTC, to Microsoft Office (desktop and mobile apps), from DigitalOcean (hosting provider): 1 success. In device code phishing, the person enters a code that someone else requested, and that party receives the tokens. The export doesn't show who requested the code.
 
 **Why this score**
 
@@ -175,11 +175,11 @@ user-10 completed 1 sign-in using the device code flow at 4 Nov 2026 14:20 UTC, 
 
 - Signing in on TVs, conference room devices, IoT devices or command-line tools that have no browser.
 
-**Investigate (Microsoft Sentinel)**
+**KQL (Microsoft Sentinel)**
 
 ```kql
 // SIL-003 Device code flow
-// Generated offline by SignInLens. Review before running.
+// Generated offline by SignInLens; not tested against your workspace.
 // Redacted: replace each <user-NN>, <ip-NN>, <session-NN>, <id-NN> with the real value first.
 let start = datetime(2026-11-04T13:20:56Z);
 let end = datetime(2026-11-04T15:20:56Z);
@@ -209,7 +209,7 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 
 user-08: 8 MFA denials or timeouts in 21 minutes, then an approval at 00:06 UTC.
 
-From 5 Nov 2026 23:40 UTC to 6 Nov 2026 00:01 UTC, user-08 declined or ignored 8 MFA prompts (Mobile app notification) for sign-ins from OVHcloud (hosting provider). At 00:06 UTC a prompt was approved and the sign-in succeeded. Repeated prompts followed by an approval are consistent with MFA fatigue: someone with the password keeps triggering prompts until the user gives in. Ask the user whether they approved that prompt on purpose.
+From 5 Nov 2026 23:40 UTC to 6 Nov 2026 00:01 UTC, user-08 declined or ignored 8 MFA prompts (Mobile app notification) for sign-ins from OVHcloud (hosting provider). At 00:06 UTC a prompt was approved and the sign-in succeeded. Repeated prompts followed by an approval are consistent with MFA fatigue: someone with the password keeps triggering prompts until the user gives in. The export doesn't show whether the approval was intentional.
 
 **Why this score**
 
@@ -236,11 +236,11 @@ From 5 Nov 2026 23:40 UTC to 6 Nov 2026 00:01 UTC, user-08 declined or ignored 8
 - A user fumbling with a new phone or authenticator app.
 - Push notifications arriving late on a poor connection.
 
-**Investigate (Microsoft Sentinel)**
+**KQL (Microsoft Sentinel)**
 
 ```kql
 // SIL-010 MFA fatigue
-// Generated offline by SignInLens. Review before running.
+// Generated offline by SignInLens; not tested against your workspace.
 // Redacted: replace each <user-NN>, <ip-NN>, <session-NN>, <id-NN> with the real value first.
 let start = datetime(2026-11-05T22:40:00Z);
 let end = datetime(2026-11-06T01:06:00Z);
@@ -269,7 +269,7 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 
 214 wrong-password failures (50126) against 60 users from Datacamp (CDN77), VPN provider, then 1 success.
 
-This IP (ip-42) made 214 failed sign-ins with error 50126 (wrong username or password) against 60 different users from 4 Nov 2026 02:32 to 03:11 UTC, with 60 users inside 11 minutes at the peak, targeting Azure CLI. Few attempts per user across many users is consistent with a password spray. One attempt then succeeded from the same place: user-09 at 03:12 UTC. Treat that account as a priority: reset the password, revoke sessions and review what happened next.
+This IP (ip-42) made 214 failed sign-ins with error 50126 (wrong username or password) against 60 different users from 4 Nov 2026 02:32 to 03:11 UTC, with 60 users inside 11 minutes at the peak, targeting Azure CLI. Few attempts per user across many users is consistent with a password spray. One attempt then succeeded from the same place: user-09 at 03:12 UTC.
 
 **Why this score**
 
@@ -296,11 +296,11 @@ This IP (ip-42) made 214 failed sign-ins with error 50126 (wrong username or pas
 - A shared egress address (corporate proxy, school) where many users mistype passwords after a password change.
 - An application with a stale stored password retrying for several service accounts.
 
-**Investigate (Microsoft Sentinel)**
+**KQL (Microsoft Sentinel)**
 
 ```kql
 // SIL-009 Password spray pattern
-// Generated offline by SignInLens. Review before running.
+// Generated offline by SignInLens; not tested against your workspace.
 // Redacted: replace each <user-NN>, <ip-NN>, <session-NN>, <id-NN> with the real value first.
 let start = datetime(2026-11-04T01:32:03Z);
 let end = datetime(2026-11-04T04:12:41Z);
@@ -330,7 +330,7 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 
 user-12: session kept going from M247 (VPN provider) 1 hour 50 minutes after the last interactive sign-in.
 
-The last interactive sign-in in this session was at 3 Nov 2026 08:23 UTC from BT (residential broadband) in London, GB. 1 hour 50 minutes later, non-interactive activity started from M247 (VPN provider) in Amsterdam, NL, a network the interactive sign-ins never used, and continued until 3 Nov 2026 11:58 UTC. Refresh tokens keep a session alive without the user, so activity that starts later from somewhere new is consistent with a token used away from the original device. A laptop resumed on another network looks similar; check the device details.
+The last interactive sign-in in this session was at 3 Nov 2026 08:23 UTC from BT (residential broadband) in London, GB. 1 hour 50 minutes later, non-interactive activity started from M247 (VPN provider) in Amsterdam, NL, a network the interactive sign-ins never used, and continued until 3 Nov 2026 11:58 UTC. Refresh tokens keep a session alive without the user, so activity that starts later from somewhere new is consistent with a token used away from the original device. A laptop resumed on another network looks similar.
 
 **Why this score**
 
@@ -356,11 +356,11 @@ The last interactive sign-in in this session was at 3 Nov 2026 08:23 UTC from BT
 - Laptops resumed from sleep on a different network.
 - Long-running desktop apps refreshing tokens after the user moves.
 
-**Investigate (Microsoft Sentinel)**
+**KQL (Microsoft Sentinel)**
 
 ```kql
 // SIL-018 Session continued from a new network long after sign-in
-// Generated offline by SignInLens. Review before running.
+// Generated offline by SignInLens; not tested against your workspace.
 // Redacted: replace each <user-NN>, <ip-NN>, <session-NN>, <id-NN> with the real value first.
 let start = datetime(2026-11-03T07:23:36Z);
 let end = datetime(2026-11-03T12:58:40Z);
@@ -390,7 +390,7 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 
 user-09 signed in to Azure CLI with a single factor from Datacamp (CDN77), VPN provider.
 
-user-09 signed in to Azure CLI at 4 Nov 2026 03:12 UTC with only one factor required (1 sign-in). Anyone with the password could have done the same. The export doesn't include per-policy Conditional Access detail, so we can't tell which policy, if any, chose not to require MFA. Check why MFA was not required here, especially for administrative tools.
+user-09 signed in to Azure CLI at 4 Nov 2026 03:12 UTC with only one factor required (1 sign-in). Anyone with the password could have done the same. The export doesn't include per-policy Conditional Access detail, so we can't tell which policy, if any, chose not to require MFA.
 
 **Why this score**
 
@@ -417,13 +417,13 @@ user-09 signed in to Azure CLI at 4 Nov 2026 03:12 UTC with only one factor requ
 **Could also be**
 
 - Sign-ins from trusted named locations where your policies deliberately do not require MFA.
-- Accounts excluded from MFA on purpose (break-glass accounts should be documented).
+- Accounts excluded from MFA on purpose, such as break-glass accounts.
 
-**Investigate (Microsoft Sentinel)**
+**KQL (Microsoft Sentinel)**
 
 ```kql
 // SIL-004 Single-factor sign-in succeeded
-// Generated offline by SignInLens. Review before running.
+// Generated offline by SignInLens; not tested against your workspace.
 // Redacted: replace each <user-NN>, <ip-NN>, <session-NN>, <id-NN> with the real value first.
 let start = datetime(2026-11-04T02:12:41Z);
 let end = datetime(2026-11-04T04:12:41Z);
@@ -452,7 +452,7 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 
 user-09 signed in with Python requests from Datacamp (CDN77), VPN provider.
 
-user-09 signed in to Azure CLI at 4 Nov 2026 03:12 UTC with the user agent of Python requests, which is a script or tool rather than a person's browser (1 sign-in). This is consistent with automation or an administrator's script, and also with someone replaying stolen credentials from a tool. Confirm who runs this and from where.
+user-09 signed in to Azure CLI at 4 Nov 2026 03:12 UTC with the user agent of Python requests, which is a script or tool rather than a person's browser (1 sign-in). This is consistent with automation or an administrator's script, and also with someone replaying stolen credentials from a tool.
 
 **Why this score**
 
@@ -481,11 +481,11 @@ user-09 signed in to Azure CLI at 4 Nov 2026 03:12 UTC with the user agent of Py
 - Administrators and developers who script against Microsoft Graph or Azure.
 - Automation running under a user account (better moved to a service principal).
 
-**Investigate (Microsoft Sentinel)**
+**KQL (Microsoft Sentinel)**
 
 ```kql
 // SIL-012 Scripted or tooling user agent
-// Generated offline by SignInLens. Review before running.
+// Generated offline by SignInLens; not tested against your workspace.
 // Redacted: replace each <user-NN>, <ip-NN>, <session-NN>, <id-NN> with the real value first.
 let start = datetime(2026-11-04T02:12:41Z);
 let end = datetime(2026-11-04T04:12:41Z);
@@ -514,7 +514,7 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 
 user-05: 3 sign-ins with legacy authentication (IMAP4) from Hetzner (hosting provider).
 
-user-05 used IMAP4 from 6 Nov 2026 06:10 to 06:50 UTC (40 minutes): 3 successes. Legacy protocols send the password itself and cannot ask for MFA, so a stolen or guessed password is enough. This is consistent with an old mail client or device, and also with password-based attacks. Check whether this account still needs legacy access; Microsoft recommends blocking it with Conditional Access.
+user-05 used IMAP4 from 6 Nov 2026 06:10 to 06:50 UTC (40 minutes): 3 successes. Legacy protocols send the password itself and cannot ask for MFA, so a stolen or guessed password is enough. This is consistent with an old mail client or device, and also with password-based attacks.
 
 **Why this score**
 
@@ -542,11 +542,11 @@ user-05 used IMAP4 from 6 Nov 2026 06:10 to 06:50 UTC (40 minutes): 3 successes.
 - Old multifunction printers, scanners and line-of-business apps that send email with SMTP AUTH.
 - Exchange ActiveSync on older mobile mail clients.
 
-**Investigate (Microsoft Sentinel)**
+**KQL (Microsoft Sentinel)**
 
 ```kql
 // SIL-002 Legacy authentication
-// Generated offline by SignInLens. Review before running.
+// Generated offline by SignInLens; not tested against your workspace.
 // Redacted: replace each <user-NN>, <ip-NN>, <session-NN>, <id-NN> with the real value first.
 let start = datetime(2026-11-06T05:10:58Z);
 let end = datetime(2026-11-06T07:50:40Z);
@@ -576,7 +576,7 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 
 user-09: session tokens used with the user agent of Python requests.
 
-user-09 signed in interactively at 4 Nov 2026 03:12 UTC from Datacamp (CDN77), VPN provider in Prague, CZ. Inside that session, non-interactive requests used the user agent of Python requests (3 requests with a script or tool user agent), from Datacamp (CDN77), VPN provider. People don't usually refresh tokens from scripts, so this is consistent with someone using the session's tokens from their own tooling. Administrators who script with their own account look similar; confirm with the user.
+user-09 signed in interactively at 4 Nov 2026 03:12 UTC from Datacamp (CDN77), VPN provider in Prague, CZ. Inside that session, non-interactive requests used the user agent of Python requests (3 requests with a script or tool user agent), from Datacamp (CDN77), VPN provider. People don't usually refresh tokens from scripts, so this is consistent with someone using the session's tokens from their own tooling. Administrators who script with their own account look similar.
 
 **Why this score**
 
@@ -600,11 +600,11 @@ user-09 signed in interactively at 4 Nov 2026 03:12 UTC from Datacamp (CDN77), V
 - Administrators whose scripts reuse their own session.
 - Microsoft apps that call administrative APIs in the background.
 
-**Investigate (Microsoft Sentinel)**
+**KQL (Microsoft Sentinel)**
 
 ```kql
 // SIL-019 Tooling or unusual app inside a session
-// Generated offline by SignInLens. Review before running.
+// Generated offline by SignInLens; not tested against your workspace.
 // Redacted: replace each <user-NN>, <ip-NN>, <session-NN>, <id-NN> with the real value first.
 let start = datetime(2026-11-04T02:21:41Z);
 let end = datetime(2026-11-04T04:39:41Z);
@@ -634,7 +634,7 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 
 user-10: session tokens used with the user agent of Python requests.
 
-user-10 signed in interactively at 4 Nov 2026 14:20 UTC from DigitalOcean (hosting provider) in Frankfurt am Main, DE. Inside that session, non-interactive requests used the user agent of Python requests (2 requests with a script or tool user agent), from DigitalOcean (hosting provider). People don't usually refresh tokens from scripts, so this is consistent with someone using the session's tokens from their own tooling. Administrators who script with their own account look similar; confirm with the user.
+user-10 signed in interactively at 4 Nov 2026 14:20 UTC from DigitalOcean (hosting provider) in Frankfurt am Main, DE. Inside that session, non-interactive requests used the user agent of Python requests (2 requests with a script or tool user agent), from DigitalOcean (hosting provider). People don't usually refresh tokens from scripts, so this is consistent with someone using the session's tokens from their own tooling. Administrators who script with their own account look similar.
 
 **Why this score**
 
@@ -658,11 +658,11 @@ user-10 signed in interactively at 4 Nov 2026 14:20 UTC from DigitalOcean (hosti
 - Administrators whose scripts reuse their own session.
 - Microsoft apps that call administrative APIs in the background.
 
-**Investigate (Microsoft Sentinel)**
+**KQL (Microsoft Sentinel)**
 
 ```kql
 // SIL-019 Tooling or unusual app inside a session
-// Generated offline by SignInLens. Review before running.
+// Generated offline by SignInLens; not tested against your workspace.
 // Redacted: replace each <user-NN>, <ip-NN>, <session-NN>, <id-NN> with the real value first.
 let start = datetime(2026-11-04T13:35:56Z);
 let end = datetime(2026-11-04T16:35:56Z);
@@ -692,7 +692,7 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 
 user-06 signed in from London, GB, then from Singapore, SG 1 hour 35 minutes later (10,855 km).
 
-user-06 signed in successfully from London, GB on Virgin Media (residential broadband) at 5 Nov 2026 08:12 UTC, then from Singapore, SG on SingNet (residential broadband) at 09:47 UTC: 10,855 km apart in 1 hour 35 minutes. Allowing ±50 km at each end for city-level geolocation, they are still at least 10,755 km apart, which needs about 6,793 km/h; airliners cruise at about 900 km/h. This is consistent with two different people using the account, or with a VPN or proxy switched on between the sign-ins. Check which device and app each sign-in used.
+user-06 signed in successfully from London, GB on Virgin Media (residential broadband) at 5 Nov 2026 08:12 UTC, then from Singapore, SG on SingNet (residential broadband) at 09:47 UTC: 10,855 km apart in 1 hour 35 minutes. Allowing ±50 km at each end for city-level geolocation, they are still at least 10,755 km apart, which needs about 6,793 km/h; airliners cruise at about 900 km/h. This is consistent with two different people using the account, or with a VPN or proxy switched on between the sign-ins.
 
 **Why this score**
 
@@ -718,11 +718,11 @@ user-06 signed in successfully from London, GB on Virgin Media (residential broa
 - A VPN or proxy the user switched on between sign-ins.
 - Geolocation errors for newly allocated address ranges.
 
-**Investigate (Microsoft Sentinel)**
+**KQL (Microsoft Sentinel)**
 
 ```kql
 // SIL-008 Impossible travel
-// Generated offline by SignInLens. Review before running.
+// Generated offline by SignInLens; not tested against your workspace.
 // Redacted: replace each <user-NN>, <ip-NN>, <session-NN>, <id-NN> with the real value first.
 let start = datetime(2026-11-05T07:12:11Z);
 let end = datetime(2026-11-05T10:47:11Z);
@@ -751,7 +751,7 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 
 user-05 signed in to Exchange Online with a single factor from Hetzner (hosting provider).
 
-user-05 signed in to Exchange Online from 6 Nov 2026 06:10 to 06:50 UTC (40 minutes) with only one factor required (3 sign-ins). Anyone with the password could have done the same. The export doesn't include per-policy Conditional Access detail, so we can't tell which policy, if any, chose not to require MFA. Check why MFA was not required here, especially for administrative tools.
+user-05 signed in to Exchange Online from 6 Nov 2026 06:10 to 06:50 UTC (40 minutes) with only one factor required (3 sign-ins). Anyone with the password could have done the same. The export doesn't include per-policy Conditional Access detail, so we can't tell which policy, if any, chose not to require MFA.
 
 **Why this score**
 
@@ -777,13 +777,13 @@ user-05 signed in to Exchange Online from 6 Nov 2026 06:10 to 06:50 UTC (40 minu
 **Could also be**
 
 - Sign-ins from trusted named locations where your policies deliberately do not require MFA.
-- Accounts excluded from MFA on purpose (break-glass accounts should be documented).
+- Accounts excluded from MFA on purpose, such as break-glass accounts.
 
-**Investigate (Microsoft Sentinel)**
+**KQL (Microsoft Sentinel)**
 
 ```kql
 // SIL-004 Single-factor sign-in succeeded
-// Generated offline by SignInLens. Review before running.
+// Generated offline by SignInLens; not tested against your workspace.
 // Redacted: replace each <user-NN>, <ip-NN>, <session-NN>, <id-NN> with the real value first.
 let start = datetime(2026-11-06T05:10:58Z);
 let end = datetime(2026-11-06T07:50:40Z);
@@ -812,7 +812,7 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 
 user-05 signed in with BAV2ROPC (legacy basic-auth to OAuth bridge) from Hetzner (hosting provider).
 
-user-05 signed in to Exchange Online from 6 Nov 2026 06:10 to 06:50 UTC (40 minutes) with the user agent of BAV2ROPC (legacy basic-auth to OAuth bridge), which is a script or tool rather than a person's browser (3 sign-ins). This is consistent with automation or an administrator's script, and also with someone replaying stolen credentials from a tool. Confirm who runs this and from where.
+user-05 signed in to Exchange Online from 6 Nov 2026 06:10 to 06:50 UTC (40 minutes) with the user agent of BAV2ROPC (legacy basic-auth to OAuth bridge), which is a script or tool rather than a person's browser (3 sign-ins). This is consistent with automation or an administrator's script, and also with someone replaying stolen credentials from a tool.
 
 **Why this score**
 
@@ -840,11 +840,11 @@ user-05 signed in to Exchange Online from 6 Nov 2026 06:10 to 06:50 UTC (40 minu
 - Administrators and developers who script against Microsoft Graph or Azure.
 - Automation running under a user account (better moved to a service principal).
 
-**Investigate (Microsoft Sentinel)**
+**KQL (Microsoft Sentinel)**
 
 ```kql
 // SIL-012 Scripted or tooling user agent
-// Generated offline by SignInLens. Review before running.
+// Generated offline by SignInLens; not tested against your workspace.
 // Redacted: replace each <user-NN>, <ip-NN>, <session-NN>, <id-NN> with the real value first.
 let start = datetime(2026-11-06T05:10:58Z);
 let end = datetime(2026-11-06T07:50:40Z);
@@ -873,7 +873,7 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 
 user-09 signed in from Datacamp (CDN77), VPN provider, Prague, CZ.
 
-user-09 made 4 interactive sign-ins (1 successful) from 4 Nov 2026 02:43 to 03:12 UTC from Datacamp (CDN77), VPN provider at IP ip-42, which is infrastructure people do not normally sit on. This is consistent with a VPN or proxy service, and also with someone using the account from rented infrastructure. Ask whether the user uses a VPN. 
+user-09 made 4 interactive sign-ins (1 successful) from 4 Nov 2026 02:43 to 03:12 UTC from Datacamp (CDN77), VPN provider at IP ip-42, which is infrastructure people do not normally sit on. This is consistent with a VPN or proxy service, and also with someone using the account from rented infrastructure. 
 
 **Why this score**
 
@@ -899,11 +899,11 @@ user-09 made 4 interactive sign-ins (1 successful) from 4 Nov 2026 02:43 to 03:1
 - Corporate VPNs and egress hosted in a cloud (load your egress ranges into the allowlist).
 - Staff who use a personal VPN service.
 
-**Investigate (Microsoft Sentinel)**
+**KQL (Microsoft Sentinel)**
 
 ```kql
 // SIL-007 Hosting, VPN, Tor or cloud network
-// Generated offline by SignInLens. Review before running.
+// Generated offline by SignInLens; not tested against your workspace.
 // Redacted: replace each <user-NN>, <ip-NN>, <session-NN>, <id-NN> with the real value first.
 let start = datetime(2026-11-04T01:43:10Z);
 let end = datetime(2026-11-04T04:12:41Z);
@@ -958,11 +958,11 @@ Session session-31 for user-12 was active from BT (residential broadband) and M2
 - Roaming between Wi-Fi and a mobile network.
 - Split-tunnel VPNs that send some traffic through the corporate egress.
 
-**Investigate (Microsoft Sentinel)**
+**KQL (Microsoft Sentinel)**
 
 ```kql
 // SIL-017 Session seen from several networks
-// Generated offline by SignInLens. Review before running.
+// Generated offline by SignInLens; not tested against your workspace.
 // Redacted: replace each <user-NN>, <ip-NN>, <session-NN>, <id-NN> with the real value first.
 let start = datetime(2026-11-03T07:23:36Z);
 let end = datetime(2026-11-03T12:58:40Z);
@@ -1017,11 +1017,11 @@ At 4 Nov 2026 03:12 UTC user-09 signed in to Azure CLI from Prague, CZ. New for 
 - Travel, a new phone or laptop, or home broadband changes.
 - Short exports: the less history loaded, the more is "new".
 
-**Investigate (Microsoft Sentinel)**
+**KQL (Microsoft Sentinel)**
 
 ```kql
 // SIL-013 First seen for this user
-// Generated offline by SignInLens. Review before running.
+// Generated offline by SignInLens; not tested against your workspace.
 // Redacted: replace each <user-NN>, <ip-NN>, <session-NN>, <id-NN> with the real value first.
 let start = datetime(2026-11-04T02:12:41Z);
 let end = datetime(2026-11-04T04:12:41Z);
@@ -1049,7 +1049,7 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 
 user-10 signed in from DigitalOcean (hosting provider), Frankfurt am Main, DE.
 
-user-10 made 1 interactive sign-in (1 successful) at 4 Nov 2026 14:20 UTC from DigitalOcean (hosting provider) at IP ip-56, which is infrastructure people do not normally sit on. This is consistent with a VPN or proxy service, and also with someone using the account from rented infrastructure. Ask whether the user uses a VPN. 
+user-10 made 1 interactive sign-in (1 successful) at 4 Nov 2026 14:20 UTC from DigitalOcean (hosting provider) at IP ip-56, which is infrastructure people do not normally sit on. This is consistent with a VPN or proxy service, and also with someone using the account from rented infrastructure. 
 
 **Why this score**
 
@@ -1074,11 +1074,11 @@ user-10 made 1 interactive sign-in (1 successful) at 4 Nov 2026 14:20 UTC from D
 - Corporate VPNs and egress hosted in a cloud (load your egress ranges into the allowlist).
 - Staff who use a personal VPN service.
 
-**Investigate (Microsoft Sentinel)**
+**KQL (Microsoft Sentinel)**
 
 ```kql
 // SIL-007 Hosting, VPN, Tor or cloud network
-// Generated offline by SignInLens. Review before running.
+// Generated offline by SignInLens; not tested against your workspace.
 // Redacted: replace each <user-NN>, <ip-NN>, <session-NN>, <id-NN> with the real value first.
 let start = datetime(2026-11-04T13:20:56Z);
 let end = datetime(2026-11-04T15:20:56Z);
@@ -1108,7 +1108,7 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 
 user-08 signed in from OVHcloud (hosting provider), Paris, FR.
 
-user-08 made 9 interactive sign-ins (1 successful) from 5 Nov 2026 23:40 UTC to 6 Nov 2026 00:06 UTC from OVHcloud (hosting provider) at IP ip-76, which is infrastructure people do not normally sit on. This is consistent with a VPN or proxy service, and also with someone using the account from rented infrastructure. Ask whether the user uses a VPN. 
+user-08 made 9 interactive sign-ins (1 successful) from 5 Nov 2026 23:40 UTC to 6 Nov 2026 00:06 UTC from OVHcloud (hosting provider) at IP ip-76, which is infrastructure people do not normally sit on. This is consistent with a VPN or proxy service, and also with someone using the account from rented infrastructure. 
 
 **Why this score**
 
@@ -1133,11 +1133,11 @@ user-08 made 9 interactive sign-ins (1 successful) from 5 Nov 2026 23:40 UTC to 
 - Corporate VPNs and egress hosted in a cloud (load your egress ranges into the allowlist).
 - Staff who use a personal VPN service.
 
-**Investigate (Microsoft Sentinel)**
+**KQL (Microsoft Sentinel)**
 
 ```kql
 // SIL-007 Hosting, VPN, Tor or cloud network
-// Generated offline by SignInLens. Review before running.
+// Generated offline by SignInLens; not tested against your workspace.
 // Redacted: replace each <user-NN>, <ip-NN>, <session-NN>, <id-NN> with the real value first.
 let start = datetime(2026-11-05T22:40:00Z);
 let end = datetime(2026-11-06T01:06:00Z);
@@ -1167,7 +1167,7 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 
 user-05 signed in from Hetzner (hosting provider), Nuremberg, DE.
 
-user-05 made 3 interactive sign-ins (3 successful) from 6 Nov 2026 06:10 to 06:50 UTC from Hetzner (hosting provider) at IP ip-77, which is infrastructure people do not normally sit on. This is consistent with a VPN or proxy service, and also with someone using the account from rented infrastructure. Ask whether the user uses a VPN. 
+user-05 made 3 interactive sign-ins (3 successful) from 6 Nov 2026 06:10 to 06:50 UTC from Hetzner (hosting provider) at IP ip-77, which is infrastructure people do not normally sit on. This is consistent with a VPN or proxy service, and also with someone using the account from rented infrastructure. 
 
 **Why this score**
 
@@ -1192,11 +1192,11 @@ user-05 made 3 interactive sign-ins (3 successful) from 6 Nov 2026 06:10 to 06:5
 - Corporate VPNs and egress hosted in a cloud (load your egress ranges into the allowlist).
 - Staff who use a personal VPN service.
 
-**Investigate (Microsoft Sentinel)**
+**KQL (Microsoft Sentinel)**
 
 ```kql
 // SIL-007 Hosting, VPN, Tor or cloud network
-// Generated offline by SignInLens. Review before running.
+// Generated offline by SignInLens; not tested against your workspace.
 // Redacted: replace each <user-NN>, <ip-NN>, <session-NN>, <id-NN> with the real value first.
 let start = datetime(2026-11-06T05:10:58Z);
 let end = datetime(2026-11-06T07:50:40Z);
@@ -1251,11 +1251,11 @@ At 4 Nov 2026 14:20 UTC user-10 signed in to Microsoft Office (desktop and mobil
 - Travel, a new phone or laptop, or home broadband changes.
 - Short exports: the less history loaded, the more is "new".
 
-**Investigate (Microsoft Sentinel)**
+**KQL (Microsoft Sentinel)**
 
 ```kql
 // SIL-013 First seen for this user
-// Generated offline by SignInLens. Review before running.
+// Generated offline by SignInLens; not tested against your workspace.
 // Redacted: replace each <user-NN>, <ip-NN>, <session-NN>, <id-NN> with the real value first.
 let start = datetime(2026-11-04T13:20:56Z);
 let end = datetime(2026-11-04T15:20:56Z);
@@ -1308,11 +1308,11 @@ At 6 Nov 2026 00:06 UTC user-08 signed in to OfficeHome (Microsoft 365 web) from
 - Travel, a new phone or laptop, or home broadband changes.
 - Short exports: the less history loaded, the more is "new".
 
-**Investigate (Microsoft Sentinel)**
+**KQL (Microsoft Sentinel)**
 
 ```kql
 // SIL-013 First seen for this user
-// Generated offline by SignInLens. Review before running.
+// Generated offline by SignInLens; not tested against your workspace.
 // Redacted: replace each <user-NN>, <ip-NN>, <session-NN>, <id-NN> with the real value first.
 let start = datetime(2026-11-05T23:06:00Z);
 let end = datetime(2026-11-06T01:06:00Z);
@@ -1365,11 +1365,11 @@ At 6 Nov 2026 06:10 UTC user-05 signed in to Exchange Online from Nuremberg, DE.
 - Travel, a new phone or laptop, or home broadband changes.
 - Short exports: the less history loaded, the more is "new".
 
-**Investigate (Microsoft Sentinel)**
+**KQL (Microsoft Sentinel)**
 
 ```kql
 // SIL-013 First seen for this user
-// Generated offline by SignInLens. Review before running.
+// Generated offline by SignInLens; not tested against your workspace.
 // Redacted: replace each <user-NN>, <ip-NN>, <session-NN>, <id-NN> with the real value first.
 let start = datetime(2026-11-06T05:10:58Z);
 let end = datetime(2026-11-06T07:10:58Z);
@@ -1397,7 +1397,7 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 
 user-09 signed in to Azure CLI from an unmanaged Linux device.
 
-user-09 signed in to Azure CLI from a device that is neither managed nor compliant (Linux), 1 sign-in at 4 Nov 2026 03:12 UTC. If your Conditional Access policies require compliant devices for this app, this sign-in shows a gap. Confirm whether unmanaged devices are allowed here.
+user-09 signed in to Azure CLI from a device that is neither managed nor compliant (Linux), 1 sign-in at 4 Nov 2026 03:12 UTC. If your Conditional Access policies require compliant devices for this app, this sign-in shows a gap; if unmanaged devices are allowed here, it is expected.
 
 **Why this score**
 
@@ -1425,11 +1425,11 @@ user-09 signed in to Azure CLI from a device that is neither managed nor complia
 - Personal phones allowed under a bring-your-own-device policy.
 - Guest and contractor devices.
 
-**Investigate (Microsoft Sentinel)**
+**KQL (Microsoft Sentinel)**
 
 ```kql
 // SIL-005 Success on an unmanaged device
-// Generated offline by SignInLens. Review before running.
+// Generated offline by SignInLens; not tested against your workspace.
 // Redacted: replace each <user-NN>, <ip-NN>, <session-NN>, <id-NN> with the real value first.
 let start = datetime(2026-11-04T02:12:41Z);
 let end = datetime(2026-11-04T04:12:41Z);
@@ -1482,11 +1482,11 @@ At 5 Nov 2026 09:47 UTC user-06 signed in to OfficeHome (Microsoft 365 web) from
 - Travel, a new phone or laptop, or home broadband changes.
 - Short exports: the less history loaded, the more is "new".
 
-**Investigate (Microsoft Sentinel)**
+**KQL (Microsoft Sentinel)**
 
 ```kql
 // SIL-013 First seen for this user
-// Generated offline by SignInLens. Review before running.
+// Generated offline by SignInLens; not tested against your workspace.
 // Redacted: replace each <user-NN>, <ip-NN>, <session-NN>, <id-NN> with the real value first.
 let start = datetime(2026-11-05T08:47:11Z);
 let end = datetime(2026-11-05T10:47:11Z);
@@ -1514,7 +1514,7 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 
 user-10 signed in to Microsoft Office (desktop and mobile apps) from an unmanaged Windows10 device.
 
-user-10 signed in to Microsoft Office (desktop and mobile apps) from a device that is neither managed nor compliant (Windows10), 1 sign-in at 4 Nov 2026 14:20 UTC. If your Conditional Access policies require compliant devices for this app, this sign-in shows a gap. Confirm whether unmanaged devices are allowed here.
+user-10 signed in to Microsoft Office (desktop and mobile apps) from a device that is neither managed nor compliant (Windows10), 1 sign-in at 4 Nov 2026 14:20 UTC. If your Conditional Access policies require compliant devices for this app, this sign-in shows a gap; if unmanaged devices are allowed here, it is expected.
 
 **Why this score**
 
@@ -1541,11 +1541,11 @@ user-10 signed in to Microsoft Office (desktop and mobile apps) from a device th
 - Personal phones allowed under a bring-your-own-device policy.
 - Guest and contractor devices.
 
-**Investigate (Microsoft Sentinel)**
+**KQL (Microsoft Sentinel)**
 
 ```kql
 // SIL-005 Success on an unmanaged device
-// Generated offline by SignInLens. Review before running.
+// Generated offline by SignInLens; not tested against your workspace.
 // Redacted: replace each <user-NN>, <ip-NN>, <session-NN>, <id-NN> with the real value first.
 let start = datetime(2026-11-04T13:20:56Z);
 let end = datetime(2026-11-04T15:20:56Z);
@@ -1574,7 +1574,7 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 
 user-06 signed in to OfficeHome (Microsoft 365 web) from an unmanaged Ios device.
 
-user-06 signed in to OfficeHome (Microsoft 365 web) from a device that is neither managed nor compliant (Ios), 1 sign-in at 5 Nov 2026 09:47 UTC. If your Conditional Access policies require compliant devices for this app, this sign-in shows a gap. Confirm whether unmanaged devices are allowed here.
+user-06 signed in to OfficeHome (Microsoft 365 web) from a device that is neither managed nor compliant (Ios), 1 sign-in at 5 Nov 2026 09:47 UTC. If your Conditional Access policies require compliant devices for this app, this sign-in shows a gap; if unmanaged devices are allowed here, it is expected.
 
 **Why this score**
 
@@ -1601,11 +1601,11 @@ user-06 signed in to OfficeHome (Microsoft 365 web) from a device that is neithe
 - Personal phones allowed under a bring-your-own-device policy.
 - Guest and contractor devices.
 
-**Investigate (Microsoft Sentinel)**
+**KQL (Microsoft Sentinel)**
 
 ```kql
 // SIL-005 Success on an unmanaged device
-// Generated offline by SignInLens. Review before running.
+// Generated offline by SignInLens; not tested against your workspace.
 // Redacted: replace each <user-NN>, <ip-NN>, <session-NN>, <id-NN> with the real value first.
 let start = datetime(2026-11-05T08:47:11Z);
 let end = datetime(2026-11-05T10:47:11Z);
@@ -1634,7 +1634,7 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 
 user-08 signed in to OfficeHome (Microsoft 365 web) from an unmanaged Windows10 device.
 
-user-08 signed in to OfficeHome (Microsoft 365 web) from a device that is neither managed nor compliant (Windows10), 1 sign-in at 6 Nov 2026 00:06 UTC. If your Conditional Access policies require compliant devices for this app, this sign-in shows a gap. Confirm whether unmanaged devices are allowed here.
+user-08 signed in to OfficeHome (Microsoft 365 web) from a device that is neither managed nor compliant (Windows10), 1 sign-in at 6 Nov 2026 00:06 UTC. If your Conditional Access policies require compliant devices for this app, this sign-in shows a gap; if unmanaged devices are allowed here, it is expected.
 
 **Why this score**
 
@@ -1661,11 +1661,11 @@ user-08 signed in to OfficeHome (Microsoft 365 web) from a device that is neithe
 - Personal phones allowed under a bring-your-own-device policy.
 - Guest and contractor devices.
 
-**Investigate (Microsoft Sentinel)**
+**KQL (Microsoft Sentinel)**
 
 ```kql
 // SIL-005 Success on an unmanaged device
-// Generated offline by SignInLens. Review before running.
+// Generated offline by SignInLens; not tested against your workspace.
 // Redacted: replace each <user-NN>, <ip-NN>, <session-NN>, <id-NN> with the real value first.
 let start = datetime(2026-11-05T23:06:00Z);
 let end = datetime(2026-11-06T01:06:00Z);
@@ -1694,7 +1694,7 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 
 user-05 signed in to Exchange Online from an unmanaged Unknown device.
 
-user-05 signed in to Exchange Online from a device that is neither managed nor compliant (Unknown), 3 sign-ins from 6 Nov 2026 06:10 to 06:50 UTC (40 minutes). If your Conditional Access policies require compliant devices for this app, this sign-in shows a gap. Confirm whether unmanaged devices are allowed here.
+user-05 signed in to Exchange Online from a device that is neither managed nor compliant (Unknown), 3 sign-ins from 6 Nov 2026 06:10 to 06:50 UTC (40 minutes). If your Conditional Access policies require compliant devices for this app, this sign-in shows a gap; if unmanaged devices are allowed here, it is expected.
 
 **Why this score**
 
@@ -1721,11 +1721,11 @@ user-05 signed in to Exchange Online from a device that is neither managed nor c
 - Personal phones allowed under a bring-your-own-device policy.
 - Guest and contractor devices.
 
-**Investigate (Microsoft Sentinel)**
+**KQL (Microsoft Sentinel)**
 
 ```kql
 // SIL-005 Success on an unmanaged device
-// Generated offline by SignInLens. Review before running.
+// Generated offline by SignInLens; not tested against your workspace.
 // Redacted: replace each <user-NN>, <ip-NN>, <session-NN>, <id-NN> with the real value first.
 let start = datetime(2026-11-06T05:10:58Z);
 let end = datetime(2026-11-06T07:50:40Z);
@@ -1793,7 +1793,7 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 
 - Which Conditional Access policy applied: the export has the overall result only.
 - Anything outside the loaded time range, or from logs that weren’t loaded.
-- Whether the person behind a sign-in was the account owner. Findings describe patterns that are *consistent with* an attack; confirm with the user and other telemetry.
+- Whether the person behind a sign-in was the account owner. Findings describe patterns that are *consistent with* an attack, not proof of one.
 
 ---
 

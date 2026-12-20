@@ -10,7 +10,7 @@ export interface MicrosoftErrorEntry {
 export interface ErrorOverride {
   category: string;
   plain: string;
-  next: string;
+  note: string;
   expected?: boolean;
   source?: string;
 }
@@ -22,7 +22,7 @@ export interface ErrorInfo {
   /** Microsoft's own description, if the code is in the public reference. */
   microsoft: string | null;
   plain: string | null;
-  next: string | null;
+  note: string | null;
   category: string | null;
   expected: boolean;
   /** False when the code is in neither Microsoft's reference nor our summaries. */
@@ -44,7 +44,7 @@ export class ErrorCatalog {
       name: ms?.name || null,
       microsoft: ms?.description ?? null,
       plain: ov?.plain ?? null,
-      next: ov?.next ?? null,
+      note: ov?.note ?? null,
       category: ov?.category ?? null,
       expected: ov?.expected ?? false,
       documented: !!(ms || ov),

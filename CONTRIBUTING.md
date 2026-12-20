@@ -17,8 +17,12 @@ pull request.
    (`pnpm data:verify`).
 5. **Careful wording.** Findings say activity is "consistent with" a pattern. Never "compromised"
    or "malicious".
-6. **No LLM anywhere** in the product. Explanations are deterministic templates.
-7. **New datasets need a licence that allows redistribution** in an open-source web app. Record it
+6. **Describe, never advise.** Findings, narratives and error notes say what the logs show and
+   what could explain it. They never tell the reader what to do (revoke, reset, ask the user,
+   check something): every environment is different, so that is the analyst's call.
+   `src/core/explain/no-advice.test.ts` enforces this.
+7. **No LLM anywhere** in the product. Explanations are deterministic templates.
+8. **New datasets need a licence that allows redistribution** in an open-source web app. Record it
    in `scripts/data/` so it appears in [DATA_SOURCES.md](DATA_SOURCES.md). Anything without one
    belongs in the user-built range pack instead.
 

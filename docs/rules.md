@@ -71,7 +71,7 @@ severities are worked out is in [scoring.md](scoring.md).
 
 **Error code explained** · base severity info · confidence high · code rule
 
-Explains each failure or interruption code in plain English: what Microsoft says it means, the likely cause and what to check next. One finding per error code and IP address.
+Explains each failure or interruption code in plain English: what Microsoft says it means, and the usual causes. One finding per error code and IP address.
 
 - **Needs:** all of "Sign-in error code"
 - **Score responds to:** nothing: always info
@@ -108,7 +108,7 @@ A successful sign-in where only one factor was required. Weighted higher for adm
 
 - **Needs:** all of "Authentication requirement", "Status"
 - **Score responds to:** sensitiveApp (+10), unmanagedDevice (+10), hostingNetwork (+15), torExit (+20), newCountry (+15), ztnaEgress (-30), privacyRelay (-20), allowlisted (-40)
-- **False positives:** Sign-ins from trusted named locations where your policies deliberately do not require MFA. Accounts excluded from MFA on purpose (break-glass accounts should be documented).
+- **False positives:** Sign-ins from trusted named locations where your policies deliberately do not require MFA. Accounts excluded from MFA on purpose, such as break-glass accounts.
 - **References:** [Require MFA for all users with Conditional Access](https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-all-users-mfa-strength) · [Require MFA for Azure management with Conditional Access](https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-old-require-mfa-azure-mgmt)
 
 ### SIL-005
@@ -214,7 +214,7 @@ A successful sign-in from a country, network (ASN), device or operating system t
 
 **Token protection unbound on a native app** · base severity low · confidence medium · declarative rule
 
-A sign-in from a desktop or mobile app to Exchange Online, SharePoint Online or Teams on a registered or joined device whose session was explicitly unbound. Token protection binds sessions to the device for exactly these native clients, so an unbound session where binding is possible deserves a look. Browser sign-ins are outside token protection and are never flagged.
+A sign-in from a desktop or mobile app to Exchange Online, SharePoint Online or Teams on a registered or joined device whose session was explicitly unbound. Token protection binds sessions to the device for exactly these native clients, so an unbound session where binding is possible stands out. Browser sign-ins are outside token protection and are never flagged.
 
 - **Needs:** all of "Token Protection - Sign In Session", "Client app"
 - **Score responds to:** hostingNetwork (+15), torExit (+20), newCountry (+15), allowlisted (-40)

@@ -49,5 +49,4 @@ summary: '{user}: {signIns} with legacy authentication ({clientApp}) from {netwo
 context: "It used {clientApp}, a legacy protocol that sends the password itself and can't ask for MFA."
 explain: '{user} used {clientApp} {when}: {outcome}. Legacy protocols send the password itself and
   cannot ask for MFA, so a stolen or guessed password is enough. This is consistent with an old mail
-  client or device, and also with password-based attacks. Check whether this account still needs
-  legacy access; Microsoft recommends blocking it with Conditional Access.'
+  client or device, and also with password-based attacks.'

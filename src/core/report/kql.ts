@@ -60,7 +60,7 @@ export function kqlFor(pivot: Pivot, target: KqlTarget, opts: KqlOptions): strin
   const c = COLUMNS[target];
   const pad = (opts.padMinutes ?? 60) * 60_000;
   const lines: string[] = [`// ${opts.title.replace(/[\r\n]+/g, ' ')}`];
-  lines.push('// Generated offline by SignInLens. Review before running.');
+  lines.push('// Generated offline by SignInLens; not tested against your workspace.');
   if (opts.redacted) {
     lines.push(
       '// Redacted: replace each <user-NN>, <ip-NN>, <session-NN>, <id-NN> with the real value first.',

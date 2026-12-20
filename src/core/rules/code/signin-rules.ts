@@ -57,7 +57,7 @@ export const errorCodes: CodeRule = {
         parts.push(
           'This code is a routine interruption in normal sign-ins, not a failure on its own.',
         );
-      if (info?.next) parts.push(`Next step: ${info.next}`);
+      if (info?.note) parts.push(info.note);
       emit({
         key,
         user: users.length === 1 ? users[0]! : null,
@@ -154,7 +154,7 @@ export const networkClass: CodeRule = {
         explanation:
           `${user} made ${plural(idx.length, 'interactive sign-in')} (${ok} successful) ${first === last ? 'at' : 'from'} ${fmtRange(first, last)} from ${f.label} at IP ${r0.ip ?? 'unknown'}, which is ${what}. ` +
           (f.hosting || f.tor
-            ? 'This is consistent with a VPN or proxy service, and also with someone using the account from rented infrastructure. Ask whether the user uses a VPN. '
+            ? 'This is consistent with a VPN or proxy service, and also with someone using the account from rented infrastructure. '
             : '') +
           notes.join(' '),
         evidence: [
@@ -229,7 +229,7 @@ function check(ctx: RuleContext, a: number, b: number, emit: (d: FindingDraft) =
       `${user} signed in successfully from ${ca.label} on ${fa.label} at ${fmtTime(ra.timestamp)}, then from ${cb.label} on ${fb.label} at ${fmtClock(rb.timestamp)}: ` +
       `${km(distance)} apart in ${fmtDuration(ms)}. Allowing ${ca.precision === cb.precision ? `±${RADIUS_KM[ca.precision]} km at each end` : `±${RADIUS_KM[ca.precision]} km and ±${RADIUS_KM[cb.precision]} km`} for ${precise ? 'city' : 'city- or country'}-level geolocation, ` +
       `they are still at least ${km(minDistance)} apart, which needs about ${km(speed)}/h; airliners cruise at about 900 km/h. ` +
-      'This is consistent with two different people using the account, or with a VPN or proxy switched on between the sign-ins. Check which device and app each sign-in used.',
+      'This is consistent with two different people using the account, or with a VPN or proxy switched on between the sign-ins.',
     evidence: [
       {
         label: 'First sign-in',

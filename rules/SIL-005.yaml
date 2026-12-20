@@ -46,4 +46,4 @@ evidenceFields:
 summary: '{user} signed in to {app} from an unmanaged {os} device.'
 explain: '{user} signed in to {app} from a device that is neither managed nor compliant ({os}),
   {signIns} {when}. If your Conditional Access policies require compliant devices for this app, this
-  sign-in shows a gap. Confirm whether unmanaged devices are allowed here.'
+  sign-in shows a gap; if unmanaged devices are allowed here, it is expected.'

@@ -43,11 +43,16 @@ export function injectCsp(html: string): { html: string; csp: string } {
   }
   // Anything still loaded from a URL means inlining failed or someone added an external
   // resource. Either would break the single-file, zero-egress promise, so fail the build.
-  const external = html.match(
-    /<script\b[^>]*\bsrc=|<link\b[^>]*\brel=["']?(stylesheet|modulepreload|preload|icon)/i,
-  );
+  // The one exception is a tab icon whose href is an inline data: URL.
+  const inlineIcon = (tag: string) =>
+    /\brel=["']?icon\b/i.test(tag) && /\bhref=["']?data:/i.test(tag);
+  const external =
+    html.match(/<script\b[^>]*\bsrc=/i)?.[0] ??
+    (html.match(/<link\b[^>]*>/gi) ?? []).find(
+      (tag) => /\brel=["']?(stylesheet|modulepreload|preload|icon)/i.test(tag) && !inlineIcon(tag),
+    );
   if (external) {
-    throw new Error(`csp-plugin: external resource left in HTML: ${external[0]}`);
+    throw new Error(`csp-plugin: external resource left in HTML: ${external}`);
   }
   if (/\son[a-z]+\s*=/i.test(html.replace(INLINE_SCRIPT, '').replace(INLINE_STYLE, ''))) {
     throw new Error('csp-plugin: inline event handler attribute found; these cannot be hashed.');

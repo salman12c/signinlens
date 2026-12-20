@@ -73,7 +73,7 @@ function findingSection(f: Finding, n: number, redacted: boolean): string {
     out.push('', '**Could also be**', '');
     for (const fp of f.falsePositives) out.push(`- ${md(fp)}`);
   }
-  out.push('', '**Investigate (Microsoft Sentinel)**', '', '```kql');
+  out.push('', '**KQL (Microsoft Sentinel)**', '', '```kql');
   out.push(
     kqlFor(f.pivot, 'sentinel', { title: `${f.ruleId} ${f.title}`, redacted }).replace(
       /```/g,
@@ -145,7 +145,7 @@ export function markdownReport(input: ReportInput): string {
     '',
     '- Which Conditional Access policy applied: the export has the overall result only.',
     '- Anything outside the loaded time range, or from logs that weren’t loaded.',
-    '- Whether the person behind a sign-in was the account owner. Findings describe patterns that are *consistent with* an attack; confirm with the user and other telemetry.',
+    '- Whether the person behind a sign-in was the account owner. Findings describe patterns that are *consistent with* an attack, not proof of one.',
     '',
     '---',
     '',

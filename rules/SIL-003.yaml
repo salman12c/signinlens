@@ -49,7 +49,6 @@ evidenceFields:
   - compliant
 summary: '{user} signed in with device code flow from {network}.'
 context: "It used the device code flow, where someone types a code shown on another device. If the user didn't start it, this is consistent with device code phishing."
-explain: '{user} completed {signIns} using the device code flow {when}, to {apps}, from {network}:
+explain: "{user} completed {signIns} using the device code flow {when}, to {apps}, from {network}:
   {outcome}. In device code phishing, the person enters a code that someone else requested, and that
-  party receives the tokens. Confirm with the user that they started this sign-in on a device
-  without a browser; if they did not, treat the tokens as exposed.'
+  party receives the tokens. The export doesn't show who requested the code."

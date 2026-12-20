@@ -126,8 +126,7 @@ export const tokenReplay: CodeRule = {
           (unmanaged
             ? `${unmanaged === total ? 'None of them' : `${total - unmanaged} of them`} came from a managed or compliant device. `
             : '') +
-          "This is consistent with a token copied from the user's device and replayed elsewhere. It is also what a laptop moving onto a VPN looks like, so ask the user first. " +
-          "If it was not them, revoke the user's sessions and refresh tokens and review activity from the other network.",
+          "This is consistent with a token copied from the user's device and replayed elsewhere. A laptop moving onto a VPN or another network during the session looks the same in sign-in logs.",
         evidence: sliceEvidence(ctx, j, slices),
         first: j.session.first,
         last: lastUse === -Infinity ? null : lastUse,
@@ -276,7 +275,7 @@ export const longLivedSession: CodeRule = {
           `The last interactive sign-in in this session was at ${fmtTime(lastInteractive)} from ${interactiveWhere(ctx, j.session)}. ` +
           `${fmtDuration(start - lastInteractive)} later, non-interactive activity started from ${list(slices.map((s) => `${ctx.sliceFacts(s).label} in ${slicePlace(s)}`))}, ` +
           `a network the interactive sign-ins never used, and continued until ${fmtTime(end)}. ` +
-          'Refresh tokens keep a session alive without the user, so activity that starts later from somewhere new is consistent with a token used away from the original device. A laptop resumed on another network looks similar; check the device details.',
+          'Refresh tokens keep a session alive without the user, so activity that starts later from somewhere new is consistent with a token used away from the original device. A laptop resumed on another network looks similar.',
         evidence: sliceEvidence(ctx, j, slices),
         first: lastInteractive,
         last: end,
@@ -329,7 +328,7 @@ export const sessionTooling: CodeRule = {
           `Inside that session, non-interactive requests used ${list(what as string[])}` +
           (toolRows ? ` (${plural(toolRows, 'request')} with a script or tool user agent)` : '') +
           `, from ${list(hits.map((h) => ctx.sliceFacts(h.slice).label))}. ` +
-          "People don't usually refresh tokens from scripts, so this is consistent with someone using the session's tokens from their own tooling. Administrators who script with their own account look similar; confirm with the user.",
+          "People don't usually refresh tokens from scripts, so this is consistent with someone using the session's tokens from their own tooling. Administrators who script with their own account look similar.",
         evidence: [
           {
             label: 'Session ID',

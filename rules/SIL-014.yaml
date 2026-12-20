@@ -17,7 +17,7 @@ modifiers:
 description: A sign-in from a desktop or mobile app to Exchange Online, SharePoint Online or Teams
   on a registered or joined device whose session was explicitly unbound. Token protection binds
   sessions to the device for exactly these native clients, so an unbound session where binding is
-  possible deserves a look. Browser sign-ins are outside token protection and are never flagged.
+  possible stands out. Browser sign-ins are outside token protection and are never flagged.
 falsePositives:
   - 'Tenants that do not use a token protection policy: unbound is then normal.'
   - Clients and OS versions Microsoft does not support for token protection (status codes 1006,
@@ -54,4 +54,4 @@ summary: '{user}: unbound session from a desktop or mobile app to {resource}.'
 explain: "{user} signed in to {resource} from a desktop or mobile app on a registered device, but
   the session was not bound to the device: {tokenProtectionMeaning} ({signIns}, {when}). Bound
   sessions stop a stolen token from working elsewhere. The export doesn't show whether a token
-  protection policy applies to this user, so check your policy scope before acting."
+  protection policy applies to this user."

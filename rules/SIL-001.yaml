@@ -10,7 +10,7 @@ requires:
 needsNonInteractive: false
 modifiers: []
 description: 'Explains each failure or interruption code in plain English: what Microsoft says it
-  means, the likely cause and what to check next. One finding per error code and IP address.'
+  means, and the usual causes. One finding per error code and IP address.'
 falsePositives:
   - Many codes are routine interruptions (for example 50074, MFA required) that every user sees
     during normal sign-in.

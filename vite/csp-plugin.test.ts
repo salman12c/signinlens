@@ -23,6 +23,18 @@ describe('csp plugin', () => {
     expect(() => injectCsp(page('<link rel="stylesheet" href="x.css">'))).toThrow(/external/);
   });
 
+  it('allows a tab icon only as an inline data: URL', () => {
+    expect(() => injectCsp(page('<link rel="icon" href="/favicon.ico">'))).toThrow(/external/);
+    expect(() => injectCsp(page('<link rel="icon" href="https://cdn.example/i.png">'))).toThrow(
+      /external/,
+    );
+    expect(() =>
+      injectCsp(
+        page('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg/%3E">'),
+      ),
+    ).not.toThrow();
+  });
+
   it('rejects inline event handlers', () => {
     expect(() => injectCsp(page('<button onclick="x()">x</button>'))).toThrow(/event handler/);
   });

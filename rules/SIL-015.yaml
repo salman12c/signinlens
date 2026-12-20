@@ -57,6 +57,6 @@ evidenceFields:
   - homeTenantId
   - resourceTenantId
 summary: '{user} signed in to {sensitiveName} from another tenant.'
-explain: '{user} signed in to {sensitiveName} {when} ({signIns}) from outside this tenant (user
-  type: {userType}). Administrative tools reached from another tenant should match a known partner
-  or provider relationship. Confirm who this is and what they did next.'
+explain: "{user} signed in to {sensitiveName} {when} ({signIns}) from outside this tenant (user
+  type: {userType}). This is consistent with a partner or service provider, and also with an outside
+  account that has more access than intended. The export doesn't show what they did after signing in."

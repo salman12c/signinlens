@@ -45,5 +45,4 @@ evidenceFields:
 summary: '{user} signed in to {sensitiveName} with no Conditional Access policy applied.'
 explain: '{user} signed in to {sensitiveName}, an administrative tool, {when} ({signIns}) and the
   export shows Conditional Access as "Not Applied". The export doesn''t include per-policy
-  Conditional Access detail, so we can''t say which policies were checked or why none applied. Review
-  the policies that should cover {sensitiveName}.'
+  Conditional Access detail, so we can''t say which policies were checked or why none applied.'

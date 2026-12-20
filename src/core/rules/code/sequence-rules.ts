@@ -156,7 +156,7 @@ function report(
       `from ${fmtRange(first, last)}, with ${peak.users} users inside ${fmtDuration(Math.max(winTo - winFrom, 60_000))} at the peak, targeting ${list(apps)}. ` +
       'Few attempts per user across many users is consistent with a password spray. ' +
       (successes.length
-        ? `${successes.length === 1 ? 'One attempt' : `${successes.length} attempts`} then succeeded from the same place: ${list(succeeded)}. Treat ${successes.length === 1 ? 'that account' : 'those accounts'} as a priority: reset the password, revoke sessions and review what happened next.`
+        ? `${successes.length === 1 ? 'One attempt' : `${successes.length} attempts`} then succeeded from the same place: ${list(succeeded)}.`
         : 'No targeted user signed in successfully from the same place in the loaded data.'),
     evidence: [
       {
@@ -239,8 +239,8 @@ export const mfaFatigue: CodeRule = {
             (methods.length ? ` (${list(methods)})` : '') +
             ` for sign-ins from ${net.label}. ` +
             (approval !== undefined
-              ? `At ${fmtClock(ctx.records[approval]!.timestamp)} a prompt was approved and the sign-in succeeded. Repeated prompts followed by an approval are consistent with MFA fatigue: someone with the password keeps triggering prompts until the user gives in. Ask the user whether they approved that prompt on purpose.`
-              : 'None was approved in the loaded data. The password behind these prompts was correct, so someone has it: ask the user whether they were signing in, and consider a password reset.'),
+              ? `At ${fmtClock(ctx.records[approval]!.timestamp)} a prompt was approved and the sign-in succeeded. Repeated prompts followed by an approval are consistent with MFA fatigue: someone with the password keeps triggering prompts until the user gives in. The export doesn't show whether the approval was intentional.`
+              : 'None was approved in the loaded data. MFA prompts only appear after the first factor, usually the password, was accepted, so whoever started these sign-ins had it.'),
           evidence: [
             { label: 'Denials or timeouts', value: String(run.length) },
             { label: 'Time', value: fmtRange(firstDenial, lastDenial) },
@@ -294,7 +294,7 @@ export const bruteForce: CodeRule = {
           explanation:
             `${user} had ${plural(run.length, 'wrong-password or locked-account failure')} from ${fmtRange(firstFail, lastFail)}, from ${plural(ips.length, 'IP address', 'IP addresses')}, ` +
             `then signed in successfully at ${fmtClock(ctx.records[success]!.timestamp)} from ${net.label}. ` +
-            "This is consistent with password guessing that eventually worked, and also with a user who forgot a new password. Check whether the successful sign-in came from the user's usual device and network.",
+            'This is consistent with password guessing that eventually worked, and also with a user who forgot a new password.',
           evidence: [
             { label: 'Failures', value: `${run.length} (50126 / 50053)` },
             { label: 'Failure IPs', value: list(ips, 5) || '(blank)' },

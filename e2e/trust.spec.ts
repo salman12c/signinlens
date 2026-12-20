@@ -13,6 +13,15 @@ test('ships a strict CSP meta tag', async ({ page, openApp }) => {
   expect(csp).not.toMatch(/script-src[^;]*'unsafe-(inline|eval)'/);
 });
 
+test('has an inline tab icon, so the browser never fetches /favicon.ico', async ({
+  page,
+  openApp,
+}) => {
+  await openApp();
+  const href = await page.locator('link[rel="icon"]').getAttribute('href');
+  expect(href).toMatch(/^data:image\/svg\+xml,/);
+});
+
 test('makes zero network requests, touches no storage, triggers no CSP violations', async ({
   page,
   openApp,

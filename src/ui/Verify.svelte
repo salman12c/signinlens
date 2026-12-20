@@ -110,7 +110,7 @@ curl -s {site} | sha256sum</pre>
     <h3 id="n-h">What this tool can't see</h3>
     <p>
       Only what the export contains. Findings say a pattern is consistent with something; they don't
-      prove it. Confirm in your tenant before acting.
+      prove it.
     </p>
   </section>
 </article>
