@@ -40,3 +40,43 @@ describe.skipIf(!existsSync(path))('stress', () => {
     expect(peak - heapBefore).toBeLessThan(400 * 1024 * 1024);
   });
 });
+
+describe.skipIf(!existsSync(path))('stress with correlation', () => {
+  it(`aggregates ${N.toLocaleString()} rows into bounded session summaries`, async () => {
+    const { Enricher, loadCatalogs } = await import('./enrich/enricher.ts');
+    const { SessionAggregator, correlate } = await import('./correlate/index.ts');
+    const enricher = new Enricher(await loadCatalogs(), null);
+    const blob = await openAsBlob(path);
+    globalThis.gc?.();
+    const heapBefore = process.memoryUsage().heapUsed;
+    let peak = heapBefore;
+    const aggregator = new SessionAggregator(enricher);
+    const started = performance.now();
+    const result = await loadFiles(
+      [{ name: 'NonInteractiveSignIns_stress.csv', slot: 'noninteractive', data: blob }],
+      {
+        edition: 'full',
+        nonInteractiveSink: aggregator,
+        onProgress: () => {
+          peak = Math.max(peak, process.memoryUsage().heapUsed);
+        },
+      },
+    );
+    const c = correlate(result, aggregator, enricher);
+    peak = Math.max(peak, process.memoryUsage().heapUsed);
+    globalThis.gc?.();
+    const retained = process.memoryUsage().heapUsed - heapBefore;
+    const seconds = (performance.now() - started) / 1000;
+    const mb = (n: number) => Math.round(n / 1024 / 1024);
+    console.log(
+      `${N} rows with correlation: ${seconds.toFixed(1)} s (${Math.round(N / seconds).toLocaleString()} rows/s), ` +
+        `${c.nonInteractive.length.toLocaleString()} summaries, heap peak +${mb(peak - heapBefore)} MB` +
+        (globalThis.gc ? `, retained after GC +${mb(retained)} MB` : ''),
+    );
+    expect(aggregator.count).toBe(N);
+    expect(c.nonInteractive.reduce((n, s) => n + s.count, 0)).toBe(N);
+    // What stays in memory is what matters; the peak mostly reflects when V8 chooses to collect.
+    if (globalThis.gc) expect(retained).toBeLessThan(120 * 1024 * 1024);
+    expect(peak - heapBefore).toBeLessThan(800 * 1024 * 1024);
+  });
+});

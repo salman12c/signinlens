@@ -2,9 +2,12 @@
  * Load pipeline: header checks → coverage report → streaming parse → canonical records.
  * Pure TypeScript with no DOM, used by the worker and directly by Node tests.
  *
- * Enrichment, correlation and rules plug in after loading (phases 5–7). Non-interactive rows go
- * to a sink rather than an array, so a 500k-row export never sits in memory as raw rows; the
- * phase-6 correlation engine replaces the default summary sink with per-session aggregation.
+ * Files are processed in a fixed order whatever order they were dropped in: interactive
+ * sign-ins, interactive AuthDetails, non-interactive AuthDetails, then non-interactive sign-ins.
+ * So when non-interactive rows stream past, the interactive sessions and tokens they may join are
+ * already known, and their AuthDetails flags are ready. Non-interactive rows go to a sink (the
+ * correlation engine's session aggregator) rather than an array, so a 500k-row export never sits
+ * in memory as raw rows.
  */
 import type { Edition } from './schema/edition.ts';
 import {
@@ -17,6 +20,7 @@ import {
 import { readHeaderRow, streamCsv } from './parse/csv-stream.ts';
 import { cyrb53 } from './parse/hash.ts';
 import { Interner } from './parse/intern.ts';
+import { authFlags } from './parse/auth-flags.ts';
 import {
   buildAuthDetail,
   SigninRecordBuilder,
@@ -55,7 +59,10 @@ export interface Progress {
 
 /** Receives non-interactive records one at a time. Must not keep them all. */
 export interface RecordSink {
-  add(record: SignInRecord): void;
+  /** Called once, after all interactive sign-ins are loaded and before any non-interactive row. */
+  beforeNonInteractive?(interactive: readonly SignInRecord[]): void;
+  /** `authFlags`: the row's AuthDetails steps as AUTH bit flags (0 when none were loaded). */
+  add(record: SignInRecord, authFlags: number): void;
 }
 
 /** Default non-interactive sink: counts only. Replaced by session aggregation in phase 6. */
@@ -79,8 +86,10 @@ export interface LoadResult {
   coverage: CoverageReport;
   files: FileStats[];
   interactive: SignInRecord[];
-  /** AuthDetails steps grouped by Request ID. */
+  /** Interactive AuthDetails steps grouped by Request ID. */
   authDetails: Map<string, AuthDetailRecord[]>;
+  /** Non-interactive AuthDetails rows that matched no non-interactive sign-in. */
+  unmatchedNonInteractiveAuthDetails: number;
 }
 
 export interface LoadOptions {
@@ -124,36 +133,53 @@ export async function loadFiles(inputs: InputFile[], options: LoadOptions): Prom
   options.onCoverage?.(coverage);
 
   const interner = new Interner();
-  const sink = options.nonInteractiveSink ?? new SummarySink();
+  const sink: RecordSink = options.nonInteractiveSink ?? new SummarySink();
   const interactive: SignInRecord[] = [];
   const authDetails = new Map<string, AuthDetailRecord[]>();
+  /** Non-interactive AuthDetails as flags, keyed by hash of the Request ID; drained as rows join. */
+  const nonInteractiveFlags = new Map<number, number>();
   const seenSignins = new Set<number>();
   const seenAuth = new Set<number>();
-  const files: FileStats[] = [];
   let nextId = 0;
   let totalRows = 0;
   let cancelled = false;
+  let sinkPrepared = false;
 
-  for (let fileIndex = 0; fileIndex < inputs.length; fileIndex++) {
+  const files: FileStats[] = inputs.map((input, i) => ({
+    fileName: input.name,
+    slot: input.slot,
+    kind: reports[i]!.kind,
+    loaded: false,
+    rows: 0,
+    duplicates: 0,
+    quoteErrors: 0,
+    problems: emptyProblems(),
+  }));
+
+  const rank = (i: number): number => {
+    const { kind } = reports[i]!;
+    const slot = inputs[i]!.slot;
+    if (kind === 'signins') return slot === 'interactive' ? 0 : 3;
+    if (kind === 'authDetails') return slot === 'interactive' ? 1 : 2;
+    return 9;
+  };
+  const order = inputs.map((_, i) => i).sort((a, b) => rank(a) - rank(b) || a - b);
+
+  for (const fileIndex of order) {
     const input = inputs[fileIndex]!;
     const report = reports[fileIndex]!;
-    const stats: FileStats = {
-      fileName: input.name,
-      slot: input.slot,
-      kind: report.kind,
-      loaded: false,
-      rows: 0,
-      duplicates: 0,
-      quoteErrors: 0,
-      problems: emptyProblems(),
-    };
-    files.push(stats);
+    const stats = files[fileIndex]!;
     if (cancelled || (report.kind !== 'signins' && report.kind !== 'authDetails')) continue;
 
     let onRows: (rows: string[][], firstRow: number) => void;
     if (report.kind === 'signins') {
       const builder = new SigninRecordBuilder(report.mapping, interner);
       const onProblem = (p: ValueProblem) => stats.problems[p]++;
+      const nonInteractive = input.slot === 'noninteractive';
+      if (nonInteractive && !sinkPrepared) {
+        sink.beforeNonInteractive?.(interactive);
+        sinkPrepared = true;
+      }
       onRows = (rows, firstRow) => {
         for (let i = 0; i < rows.length; i++) {
           const cells = rows[i]!;
@@ -170,12 +196,22 @@ export async function loadFiles(inputs: InputFile[], options: LoadOptions): Prom
           seenSignins.add(key);
           nextId++;
           stats.rows++;
-          if (input.slot === 'interactive') interactive.push(record);
-          else sink.add(record);
+          if (!nonInteractive) {
+            interactive.push(record);
+            continue;
+          }
+          let flags = 0;
+          if (record.requestId) {
+            const h = cyrb53(record.requestId);
+            flags = nonInteractiveFlags.get(h) ?? 0;
+            nonInteractiveFlags.delete(h);
+          }
+          sink.add(record, flags);
         }
       };
     } else {
       const mapping = report.mapping;
+      const interactiveSlot = input.slot === 'interactive';
       onRows = (rows) => {
         for (const cells of rows) {
           const key = cyrb53(cells.join('\u0001'));
@@ -187,9 +223,14 @@ export async function loadFiles(inputs: InputFile[], options: LoadOptions): Prom
           const step = buildAuthDetail(cells, mapping, input.slot, interner);
           stats.rows++;
           if (!step.requestId) continue;
-          const list = authDetails.get(step.requestId);
-          if (list) list.push(step);
-          else authDetails.set(step.requestId, [step]);
+          if (interactiveSlot) {
+            const list = authDetails.get(step.requestId);
+            if (list) list.push(step);
+            else authDetails.set(step.requestId, [step]);
+          } else {
+            const h = cyrb53(step.requestId);
+            nonInteractiveFlags.set(h, (nonInteractiveFlags.get(h) ?? 0) | authFlags(step));
+          }
         }
       };
     }
@@ -221,6 +262,14 @@ export async function loadFiles(inputs: InputFile[], options: LoadOptions): Prom
     if (result.aborted) cancelled = true;
   }
 
+  if (!sinkPrepared && !cancelled) sink.beforeNonInteractive?.(interactive);
   interactive.sort((a, b) => (a.timestamp ?? 0) - (b.timestamp ?? 0) || a.id - b.id);
-  return { cancelled, coverage, files, interactive, authDetails };
+  return {
+    cancelled,
+    coverage,
+    files,
+    interactive,
+    authDetails,
+    unmatchedNonInteractiveAuthDetails: nonInteractiveFlags.size,
+  };
 }

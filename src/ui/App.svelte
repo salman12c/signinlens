@@ -126,6 +126,11 @@
               .map(([k, v]) => `${k} ${v}`)
               .join(', ')}
           </span>
+          <span data-testid="correlation">
+            {outcome.summary.correlation.sessions} sessions; {outcome.summary.correlation
+              .joinedSummaries} of {outcome.summary.correlation.nonInteractiveSummaries} non-interactive
+            groups joined; {outcome.summary.correlation.divergentSummaries} on a different network.
+          </span>
         {:else if outcome.status === 'cancelled'}
           Cancelled. Nothing was kept.
         {:else}

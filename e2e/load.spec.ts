@@ -24,6 +24,10 @@ test('loads the synthetic exports through the worker with zero egress', async ({
   // Datasets decoded in the browser (both editions classify from the ASN column).
   await expect(page.getByTestId('network-classes')).toContainText('vpn-provider 215');
   await expect(page.getByTestId('network-classes')).toContainText('privacy-relay 5');
+  await expect(page.getByTestId('correlation')).toContainText(
+    '334 sessions; 81 of 81 non-interactive',
+  );
+  await expect(page.getByTestId('correlation')).toContainText('1 on a different network');
   expect(trust.egress).toEqual([]);
   expect(await trust.storage()).toEqual([]);
   expect(trust.violations).toEqual([]);

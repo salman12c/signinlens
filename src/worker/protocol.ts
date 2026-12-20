@@ -1,5 +1,6 @@
 /** Messages between the UI thread and the analysis worker. */
 import type { CoverageReport, Slot } from '../core/schema/coverage.ts';
+import type { CorrelationStats } from '../core/correlate/index.ts';
 import type { FileStats, Progress } from '../core/pipeline.ts';
 
 export interface LoadFile {
@@ -23,6 +24,7 @@ export interface LoadSummary {
   networkClasses: Record<string, number>;
   allowlistEntries: number;
   allowlistRejected: number;
+  correlation: CorrelationStats & { overflowed: number };
 }
 
 export type WorkerRequest =

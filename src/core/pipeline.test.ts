@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadFiles, SummarySink, type InputFile } from './pipeline.ts';
+import type { SignInRecord } from './parse/record.ts';
+import { AUTH } from './parse/auth-flags.ts';
 
 const file = (path: string, name: string, slot: InputFile['slot']): InputFile => ({
   name,
@@ -43,7 +45,14 @@ describe('loadFiles with the shape fixtures', () => {
   });
 
   it('sends non-interactive rows to the sink, joins AuthDetails and drops duplicates across files', async () => {
-    const sink = new SummarySink();
+    // AuthDetails is dropped last but processed before the sign-ins, so its flags reach the sink.
+    const flags: number[] = [];
+    const sink = new (class extends SummarySink {
+      override add(r: SignInRecord, f = 0) {
+        super.add(r);
+        flags.push(f);
+      }
+    })();
     const result = await loadFiles(
       [
         file('fixtures/shapes/noninteractive.csv', 'NonInteractiveSignIns_a.csv', 'noninteractive'),
@@ -59,8 +68,10 @@ describe('loadFiles with the shape fixtures', () => {
     expect(sink.count).toBe(1);
     expect(result.files[1]).toMatchObject({ rows: 0, duplicates: 1 });
     expect(result.interactive).toEqual([]);
-    const steps = result.authDetails.get('00000000-0000-4000-8000-000000000001');
-    expect(steps?.[0]).toMatchObject({ authMethod: 'Previously satisfied', succeeded: true });
+    // Non-interactive AuthDetails are kept only as flags ("Previously satisfied" here).
+    expect(flags).toEqual([AUTH.PREVIOUSLY_SATISFIED]);
+    expect(result.authDetails.size).toBe(0);
+    expect(result.unmatchedNonInteractiveAuthDetails).toBe(0);
     expect(result.coverage.hasAuthDetails).toBe(true);
   });
 

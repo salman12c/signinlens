@@ -13,6 +13,7 @@ import curatedApps from 'virtual:sil-curated/apps';
 import curatedErrors from 'virtual:sil-curated/error-overrides';
 import curatedUas from 'virtual:sil-curated/tooling-uas';
 import type { SignInRecord } from '../parse/record.ts';
+import type { ParsedLocation } from '../parse/values.ts';
 import { decodeDatasetText } from './blob.ts';
 import { AsnClassifier, type AsnClassification, type CuratedAsn } from './asn.ts';
 import { Gazetteer, type Coords } from './geo.ts';
@@ -101,6 +102,7 @@ export const datasetManifest = manifest;
 
 export class Enricher {
   private readonly networkCache = new Map<string, NetworkInfo>();
+  private readonly coordsCache = new Map<string, Coords | null>();
 
   constructor(
     private readonly c: Catalogs,
@@ -136,10 +138,24 @@ export class Enricher {
     return info;
   }
 
+  /** Coordinates for a parsed location (cached: exports repeat a few locations many times). */
+  locate(geo: ParsedLocation | null): Coords | null {
+    if (!geo) return null;
+    const key = `${geo.city ?? ''}|${geo.region ?? ''}|${geo.country ?? ''}`;
+    if (this.coordsCache.has(key)) return this.coordsCache.get(key)!;
+    const coords = this.c.gazetteer.locate(geo);
+    if (this.coordsCache.size < 50_000) this.coordsCache.set(key, coords);
+    return coords;
+  }
+
+  tooling(userAgent: string | null): ToolingMatch | null {
+    return this.c.tooling.match(userAgent);
+  }
+
   enrich(r: SignInRecord): Enrichment {
     return {
       network: this.network(r.ip, r.asn),
-      coords: this.c.gazetteer.locate(r.geo),
+      coords: this.locate(r.geo),
       app: this.c.apps.lookup(r.appId),
       resource: this.c.apps.lookup(r.resourceId),
       tooling: this.c.tooling.match(r.userAgent),

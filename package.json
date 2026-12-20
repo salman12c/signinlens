@@ -25,7 +25,7 @@
     "prepare": "simple-git-hooks",
     "fixtures": "tsx scripts/generate-fixtures.ts",
     "fixtures:check": "tsx scripts/generate-fixtures.ts && git diff --exit-code -- fixtures/synthetic",
-    "stress": "tsx scripts/generate-fixtures.ts --stress 500000 && vitest run --config vitest.stress.config.ts",
+    "stress": "tsx scripts/generate-fixtures.ts --stress 500000 && node --expose-gc node_modules/vitest/vitest.mjs run --config vitest.stress.config.ts --pool=forks --execArgv=--expose-gc",
     "data:build": "tsx scripts/data/build.ts",
     "data:verify-asns": "tsx scripts/data/verify-asns.ts",
     "data:verify-apps": "tsx scripts/data/verify-apps.ts",
