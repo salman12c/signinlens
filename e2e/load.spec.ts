@@ -66,3 +66,45 @@ test('refuses service principal exports with an explanation', async ({ page, ope
   await page.getByTestId('analyse').click();
   await expect(page.getByTestId('coverage')).toContainText('service principal or managed identity');
 });
+
+test('redaction switches the view and exports to pseudonyms, offline', async ({
+  page,
+  openApp,
+  trust,
+}) => {
+  await openApp();
+  await page.getByTestId('file-interactive').setInputFiles(synthetic('interactive.csv'));
+  await page.getByTestId('analyse').click();
+  await expect(page.getByTestId('outcome')).toHaveAttribute('data-status', 'done', {
+    timeout: 20_000,
+  });
+  const top = page.getByTestId('top-findings');
+  await expect(top).toContainText('demo-corp.example');
+  await page.getByTestId('redact').check();
+  await expect(page.getByTestId('redaction-on')).toBeVisible();
+  await expect(top).toContainText(/user-\d\d/);
+  await expect(top).not.toContainText('demo-corp.example');
+
+  for (const format of ['markdown', 'csv'] as const) {
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByTestId(`export-${format}`).click(),
+    ]);
+    expect(download.suggestedFilename()).toMatch(
+      format === 'csv'
+        ? /^signinlens-findings-\d{8}-redacted\.csv$/
+        : /^signinlens-report-\d{8}-redacted\.md$/,
+    );
+    const text = await (
+      await download.createReadStream()
+    )
+      .toArray()
+      .then((c) => Buffer.concat(c).toString('utf8'));
+    expect(text).toMatch(/user-\d\d/);
+    expect(text).not.toContain('demo-corp.example');
+    expect(text).not.toMatch(/\b(?:203\.0\.113|198\.51\.100|192\.0\.2)\.\d+\b/);
+  }
+  expect(trust.egress).toEqual([]);
+  expect(await trust.storage()).toEqual([]);
+  expect(trust.violations).toEqual([]);
+});

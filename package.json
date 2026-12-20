@@ -35,7 +35,7 @@
     "data:publish": "tsx scripts/data/publish.ts",
     "data:diff": "tsx scripts/data/diff.ts",
     "data:sources": "tsx scripts/data/sources-md.ts",
-    "golden": "vitest run src/core/rules/golden.test.ts src/core/explain/narrative.test.ts -u",
+    "golden": "vitest run src/core/rules/golden.test.ts src/core/explain/narrative.test.ts src/core/report/report.test.ts -u",
     "rules:verify-refs": "tsx scripts/verify-refs.ts",
     "rules:docs": "tsx scripts/rules-docs.ts && prettier --write docs/rules.md"
   },

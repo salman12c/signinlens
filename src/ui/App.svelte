@@ -9,6 +9,7 @@
   import { AnalysisClient, type LoadOutcome } from '../worker/client';
   import type { CoverageReport, Slot } from '../core/schema/coverage';
   import type { Progress } from '../core/pipeline';
+  import type { Finding } from '../core/rules/types';
 
   const client = new AnalysisClient();
   let workerStatus = $state<'starting' | 'ready' | 'failed'>('starting');
@@ -17,6 +18,35 @@
   let progress = $state<Progress | null>(null);
   let coverage = $state<CoverageReport | null>(null);
   let outcome = $state<LoadOutcome | null>(null);
+  let redact = $state(false);
+  let findings = $state<Finding[]>([]);
+  let exportError = $state<string | null>(null);
+
+  // Findings are fetched from the worker already redacted when redaction is on.
+  $effect(() => {
+    const on = redact;
+    if (outcome?.status !== 'done') return;
+    client
+      .query({ kind: 'findings', redact: on })
+      .then((r) => (findings = r.findings))
+      .catch(() => (findings = []));
+  });
+
+  async function download(format: 'markdown' | 'csv') {
+    exportError = null;
+    try {
+      const r = await client.query({ kind: 'export', format, redact });
+      // A Blob URL is local to this page: nothing is uploaded.
+      const url = URL.createObjectURL(new Blob([r.text], { type: r.mime }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = r.filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    } catch (err) {
+      exportError = err instanceof Error ? err.message : String(err);
+    }
+  }
 
   onMount(() => {
     client.ping().then((ok) => (workerStatus = ok ? 'ready' : 'failed'));
@@ -30,6 +60,7 @@
   async function analyse() {
     running = true;
     outcome = null;
+    findings = [];
     coverage = null;
     progress = null;
     const files = (['interactive', 'noninteractive'] as const).flatMap((slot) =>
@@ -136,8 +167,26 @@
               .medium} medium, {outcome.summary.findings.counts.low} low, {outcome.summary.findings
               .counts.info} info.
           </span>
+          <div class="exports">
+            <label>
+              <input type="checkbox" bind:checked={redact} data-testid="redact" />
+              Redact names and IPs
+            </label>
+            {#if redact}<strong data-testid="redaction-on">Redaction on</strong>{/if}
+            <button
+              type="button"
+              onclick={() => download('markdown')}
+              data-testid="export-markdown"
+            >
+              Markdown report
+            </button>
+            <button type="button" onclick={() => download('csv')} data-testid="export-csv">
+              Findings CSV
+            </button>
+            {#if exportError}<span role="alert">{exportError}</span>{/if}
+          </div>
           <ol data-testid="top-findings">
-            {#each outcome.summary.findings.top as f (f.id)}
+            {#each findings.slice(0, 5) as f (f.id)}
               <li data-rule={f.ruleId} data-severity={f.severity}>
                 {f.ruleId} ({f.severity}): {f.summary}
               </li>

@@ -1,7 +1,14 @@
 import AnalysisWorker from './index.ts?worker&inline';
 import type { CoverageReport } from '../core/schema/coverage.ts';
 import type { Progress } from '../core/pipeline.ts';
-import type { LoadFile, LoadSummary, WorkerRequest, WorkerResponse } from './protocol';
+import type {
+  LoadFile,
+  LoadSummary,
+  Query,
+  QueryResult,
+  WorkerRequest,
+  WorkerResponse,
+} from './protocol';
 
 export interface LoadCallbacks {
   onCoverage?(coverage: CoverageReport): void;
@@ -20,6 +27,11 @@ export type LoadOutcome =
  */
 export class AnalysisClient {
   private worker: Worker = new AnalysisWorker();
+  private nextReq = 1;
+  private readonly pending = new Map<
+    number,
+    { resolve: (r: QueryResult) => void; reject: (e: Error) => void }
+  >();
   private nextJob = 1;
   private active: {
     jobId: number;
@@ -40,6 +52,13 @@ export class AnalysisClient {
   }
 
   private handle(msg: WorkerResponse) {
+    if (msg.type === 'result' || msg.type === 'queryError') {
+      const p = this.pending.get(msg.reqId);
+      this.pending.delete(msg.reqId);
+      if (msg.type === 'result') p?.resolve(msg.result);
+      else p?.reject(new Error(msg.message));
+      return;
+    }
     if (msg.type === 'pong' || !this.active || msg.jobId !== this.active.jobId) return;
     switch (msg.type) {
       case 'coverage':
@@ -89,6 +108,20 @@ export class AnalysisClient {
     });
   }
 
+  /** Asks the worker about the loaded dataset (findings, a narrative, an export). */
+  query<K extends Query['kind']>(
+    query: Extract<Query, { kind: K }>,
+  ): Promise<Extract<QueryResult, { kind: K }>> {
+    const reqId = this.nextReq++;
+    return new Promise((resolve, reject) => {
+      this.pending.set(reqId, {
+        resolve: resolve as (r: QueryResult) => void,
+        reject,
+      });
+      this.send({ type: 'query', reqId, query });
+    });
+  }
+
   cancel(graceMs = 750) {
     const active = this.active;
     if (!active) return;
@@ -97,6 +130,8 @@ export class AnalysisClient {
       if (this.active?.jobId !== active.jobId) return;
       // The worker didn't stop in time: replace it. Nothing is lost that the user wanted.
       this.worker.terminate();
+      for (const p of this.pending.values()) p.reject(new Error('The analysis was cancelled.'));
+      this.pending.clear();
       this.worker = new AnalysisWorker();
       this.attach();
       this.finish({ status: 'cancelled' });

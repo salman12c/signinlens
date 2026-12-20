@@ -57,6 +57,8 @@ export class Narrator {
   constructor(
     private readonly ctx: RuleContext,
     rules: RuleResult,
+    /** How to name the person in a narrative; redaction passes pseudonyms. Default: first name. */
+    private readonly nameOf: (i: number) => string = (i) => this.firstName(i),
   ) {
     for (const f of rules.findings) {
       for (const i of f.records) {
@@ -126,7 +128,7 @@ export class Narrator {
     const ctx = this.ctx;
     const r = ctx.records[i]!;
     const e = ctx.enrichment[i]!;
-    const name = this.firstName(i);
+    const name = this.nameOf(i);
     const app = ctx.appName(i).replace(/\s*\([^)]*\)\s*$/, '');
     const at =
       r.timestamp === null

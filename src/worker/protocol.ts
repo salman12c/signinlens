@@ -3,6 +3,26 @@ import type { CoverageReport, Slot } from '../core/schema/coverage.ts';
 import type { CorrelationStats } from '../core/correlate/index.ts';
 import type { DisabledRule, Severity } from '../core/rules/index.ts';
 import type { FileStats, Progress } from '../core/pipeline.ts';
+import type { Finding } from '../core/rules/types.ts';
+import type { Narrative } from '../core/explain/narrative.ts';
+
+/** Questions the UI asks about the analysed dataset. `redact` switches every value to pseudonyms. */
+export type Query =
+  | { kind: 'findings'; redact: boolean }
+  | { kind: 'narrative'; record: number; redact: boolean }
+  | { kind: 'export'; format: 'markdown' | 'csv'; redact: boolean };
+
+export type QueryResult =
+  | { kind: 'findings'; findings: Finding[]; redacted: boolean }
+  | { kind: 'narrative'; narrative: Narrative; redacted: boolean }
+  | {
+      kind: 'export';
+      format: 'markdown' | 'csv';
+      filename: string;
+      mime: string;
+      text: string;
+      redacted: boolean;
+    };
 
 export interface LoadFile {
   name: string;
@@ -37,7 +57,8 @@ export interface LoadSummary {
 export type WorkerRequest =
   | { type: 'ping' }
   | { type: 'load'; jobId: number; files: LoadFile[]; allowlist?: string }
-  | { type: 'cancel'; jobId: number };
+  | { type: 'cancel'; jobId: number }
+  | { type: 'query'; reqId: number; query: Query };
 
 export type WorkerResponse =
   | { type: 'pong'; edition: 'full' | 'lite' }
@@ -45,4 +66,6 @@ export type WorkerResponse =
   | { type: 'progress'; jobId: number; progress: Progress }
   | { type: 'done'; jobId: number; summary: LoadSummary }
   | { type: 'cancelled'; jobId: number }
-  | { type: 'error'; jobId: number; message: string };
+  | { type: 'error'; jobId: number; message: string }
+  | { type: 'result'; reqId: number; result: QueryResult }
+  | { type: 'queryError'; reqId: number; message: string };
