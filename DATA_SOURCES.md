@@ -5,10 +5,10 @@
 SignInLens bundles a few public datasets at **build time**. The app never downloads anything:
 its Content-Security-Policy (`connect-src 'none'`) makes that impossible. Each build pins the exact
 dataset files below by SHA-256; they are published as the GitHub release
-[`data-2026-12-20`](https://github.com/salman12c/signinlens/releases/tag/data-2026-12-20) and checked by `pnpm data:pull`.
+[`data-2026-12-20-2`](https://github.com/salman12c/signinlens/releases/tag/data-2026-12-20-2) and checked by `pnpm data:pull`.
 The in-app **Verify this build** page shows the same list.
 
-## Bundled datasets (release `data-2026-12-20`)
+## Bundled datasets (release `data-2026-12-20-2`)
 
 ### IPtoASN AS names (`asn-names`)
 
