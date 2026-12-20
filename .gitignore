@@ -1,0 +1,19 @@
+node_modules/
+dist/
+data/build/
+test-results/
+playwright-report/
+*.log
+.DS_Store
+.vscode/
+.idea/
+
+# Never commit real sign-in exports. CSVs are only allowed in the fixture folders below,
+# and scripts/check-fixtures.mjs enforces what may live there.
+*.csv
+*.tsv
+*.xlsx
+*.zip
+!fixtures/headers/*.csv
+!fixtures/shapes/*.csv
+!fixtures/synthetic/*.csv
