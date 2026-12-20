@@ -1,0 +1,34 @@
+# SIL-016: Token replay indicator
+# Rule metadata: see docs/scoring.md and docs/rules.md. Tests check the schema and every reference URL is checked by pnpm rules:verify-refs.
+id: SIL-016
+title: Token replay indicator
+kind: code
+severity: medium
+confidence: high
+requires:
+  - sessionId
+needsNonInteractive: true
+modifiers:
+  - hostingNetwork
+  - torExit
+  - newCountry
+  - mfaByClaim
+  - unmanagedDevice
+  - mobileNetwork
+  - ztnaEgress
+  - privacyRelay
+  - allowlisted
+description: 'Tokens from a session used from a network (ASN or country) that differs from where the
+  interactive sign-in for that session happened: non-interactive activity, or sign-ins that
+  satisfied MFA with a claim from the token. Stronger for hosting networks, new countries and
+  unmanaged devices.'
+falsePositives:
+  - A laptop that moves from home to the office, or onto a corporate VPN, during a session.
+  - Phones switching between Wi-Fi and a mobile network.
+references:
+  - title: Token theft playbook (Microsoft)
+    url: https://learn.microsoft.com/en-us/security/zero-trust/security-operations-playbook-token-theft
+  - title: 'MITRE ATT&CK T1550.001: Application Access Token'
+    url: https://attack.mitre.org/techniques/T1550/001/
+  - title: Continuous access evaluation in Microsoft Entra
+    url: https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-continuous-access-evaluation

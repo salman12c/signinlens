@@ -1,0 +1,30 @@
+# SIL-008: Impossible travel
+# Rule metadata: see docs/scoring.md and docs/rules.md. Tests check the schema and every reference URL is checked by pnpm rules:verify-refs.
+id: SIL-008
+title: Impossible travel
+kind: code
+severity: medium
+confidence: medium
+requires:
+  - location
+  - status
+needsNonInteractive: false
+modifiers:
+  - hostingNetwork
+  - torExit
+  - newCountry
+  - unmanagedDevice
+  - sensitiveApp
+  - allowlisted
+description: Two successful interactive sign-ins by the same user further apart than anyone could
+  travel in the time between them (over 500 km at over 900 km/h, after allowing for the uncertainty
+  of city or country geolocation). Ignores mobile carriers, secure web gateways, privacy relays and
+  allowlisted networks, whose addresses don't say where the person is.
+falsePositives:
+  - A VPN or proxy the user switched on between sign-ins.
+  - Geolocation errors for newly allocated address ranges.
+references:
+  - title: 'Conditional Access: using network signals'
+    url: https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-assignment-network
+  - title: 'MITRE ATT&CK T1078.004: Cloud Accounts'
+    url: https://attack.mitre.org/techniques/T1078/004/

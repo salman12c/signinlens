@@ -76,6 +76,8 @@ export interface NetworkSlice {
   resources: Record<string, number>;
   /** Tooling user-agent label → rows. */
   tooling: Record<string, number>;
+  /** Administrative / scripting apps (curated `sensitive`) used from this network → rows. */
+  sensitiveApps: Record<string, number>;
   mfaByClaim: number;
   /** Rows with no device ID that were neither managed nor compliant. */
   unmanaged: number;

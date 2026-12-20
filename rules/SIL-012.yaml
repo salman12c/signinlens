@@ -1,0 +1,50 @@
+# SIL-012: Scripted or tooling user agent
+# Rule metadata: see docs/scoring.md and docs/rules.md. Tests check the schema and every reference URL is checked by pnpm rules:verify-refs.
+id: SIL-012
+title: Scripted or tooling user agent
+kind: declarative
+severity: low
+confidence: high
+requires:
+  - userAgent
+  - status
+needsNonInteractive: false
+modifiers:
+  - sensitiveApp
+  - unmanagedDevice
+  - hostingNetwork
+  - torExit
+  - newCountry
+  - ztnaEgress
+  - privacyRelay
+  - allowlisted
+description: A successful interactive sign-in whose user agent belongs to a script, HTTP library or
+  command-line tool (python-requests, curl, PowerShell, BAV2ROPC and similar) rather than a browser
+  or Microsoft app.
+falsePositives:
+  - Administrators and developers who script against Microsoft Graph or Azure.
+  - Automation running under a user account (better moved to a service principal).
+references:
+  - title: 'MITRE ATT&CK T1059: Command and Scripting Interpreter'
+    url: https://attack.mitre.org/techniques/T1059/
+  - title: 'MITRE ATT&CK T1078.004: Cloud Accounts'
+    url: https://attack.mitre.org/techniques/T1078/004/
+match:
+  all:
+    - field: status
+      equals: success
+    - field: toolingKind
+      present: true
+groupBy:
+  - user
+  - toolingLabel
+  - ip
+evidenceFields:
+  - userAgent
+  - clientApp
+  - browser
+summary: '{user} signed in with {toolingLabel} from {network}.'
+explain: "{user} signed in to {apps} {when} with the user agent of {toolingLabel}, which is a script
+  or tool rather than a person's browser ({signIns}). This is consistent with automation or an
+  administrator's script, and also with someone replaying stolen credentials from a tool. Confirm
+  who runs this and from where."

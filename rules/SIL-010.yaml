@@ -1,0 +1,31 @@
+# SIL-010: MFA fatigue
+# Rule metadata: see docs/scoring.md and docs/rules.md. Tests check the schema and every reference URL is checked by pnpm rules:verify-refs.
+id: SIL-010
+title: MFA fatigue
+kind: code
+severity: low
+confidence: medium
+requires:
+  - status
+requiresAny:
+  - mfaResult
+  - errorCode
+needsNonInteractive: false
+modifiers:
+  - followedBySuccess
+  - hostingNetwork
+  - torExit
+  - newCountry
+  - unmanagedDevice
+  - allowlisted
+description: 'Repeated MFA denials or timeouts for one user (error 500121 or a denied MFA result): 3
+  or more within an hour followed by an approved sign-in, or 5 or more without one. Consistent with
+  someone who has the password pushing prompts until the user accepts.'
+falsePositives:
+  - A user fumbling with a new phone or authenticator app.
+  - Push notifications arriving late on a poor connection.
+references:
+  - title: How number matching works in MFA push notifications
+    url: https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-mfa-number-match
+  - title: 'MITRE ATT&CK T1621: Multi-Factor Authentication Request Generation'
+    url: https://attack.mitre.org/techniques/T1621/

@@ -28,6 +28,14 @@ test('loads the synthetic exports through the worker with zero egress', async ({
     '334 sessions; 81 of 81 non-interactive',
   );
   await expect(page.getByTestId('correlation')).toContainText('1 on a different network');
+  // Rules ran in the worker; same results in both editions (fixtures carry the ASN column).
+  await expect(page.getByTestId('finding-counts')).toHaveText(
+    'Findings: 15 high, 8 medium, 6 low, 36 info.',
+  );
+  const top = page.getByTestId('top-findings').locator('li').first();
+  await expect(top).toHaveAttribute('data-rule', 'SIL-016');
+  await expect(top).toHaveAttribute('data-severity', 'high');
+  await expect(page.getByTestId('disabled-rules')).toHaveCount(0);
   expect(trust.egress).toEqual([]);
   expect(await trust.storage()).toEqual([]);
   expect(trust.violations).toEqual([]);

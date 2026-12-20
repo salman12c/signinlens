@@ -1,0 +1,32 @@
+# SIL-009: Password spray pattern
+# Rule metadata: see docs/scoring.md and docs/rules.md. Tests check the schema and every reference URL is checked by pnpm rules:verify-refs.
+id: SIL-009
+title: Password spray pattern
+kind: code
+severity: medium
+confidence: high
+requires:
+  - errorCode
+  - ip
+needsNonInteractive: false
+modifiers:
+  - followedBySuccess
+  - hostingNetwork
+  - torExit
+  - ztnaEgress
+  - privacyRelay
+  - allowlisted
+description: One IP address (or one network across several addresses) with wrong-password failures
+  (50126) against at least 10 different users within an hour. Raised when any targeted user then
+  signs in successfully from the same place.
+falsePositives:
+  - A shared egress address (corporate proxy, school) where many users mistype passwords after a
+    password change.
+  - An application with a stale stored password retrying for several service accounts.
+references:
+  - title: Password spray investigation (Microsoft playbook)
+    url: https://learn.microsoft.com/en-us/security/zero-trust/security-operations-playbook-password-spray
+  - title: Prevent attacks using smart lockout
+    url: https://learn.microsoft.com/en-us/entra/identity/authentication/howto-password-smart-lockout
+  - title: 'MITRE ATT&CK T1110.003: Password Spraying'
+    url: https://attack.mitre.org/techniques/T1110/003/

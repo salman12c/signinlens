@@ -115,7 +115,7 @@
     {/if}
 
     {#if outcome}
-      <p class="outcome" data-testid="outcome" data-status={outcome.status}>
+      <div class="outcome" data-testid="outcome" data-status={outcome.status}>
         {#if outcome.status === 'done'}
           Loaded <strong data-testid="interactive-rows">{outcome.summary.interactiveRows}</strong>
           interactive and
@@ -131,12 +131,31 @@
               .joinedSummaries} of {outcome.summary.correlation.nonInteractiveSummaries} non-interactive
             groups joined; {outcome.summary.correlation.divergentSummaries} on a different network.
           </span>
+          <span data-testid="finding-counts">
+            Findings: {outcome.summary.findings.counts.high} high, {outcome.summary.findings.counts
+              .medium} medium, {outcome.summary.findings.counts.low} low, {outcome.summary.findings
+              .counts.info} info.
+          </span>
+          <ol data-testid="top-findings">
+            {#each outcome.summary.findings.top as f (f.id)}
+              <li data-rule={f.ruleId} data-severity={f.severity}>
+                {f.ruleId} ({f.severity}): {f.summary}
+              </li>
+            {/each}
+          </ol>
+          {#if outcome.summary.findings.disabled.length}
+            <ul data-testid="disabled-rules">
+              {#each outcome.summary.findings.disabled as d (d.ruleId)}
+                <li>{d.ruleId} off: {d.reason}</li>
+              {/each}
+            </ul>
+          {/if}
         {:else if outcome.status === 'cancelled'}
           Cancelled. Nothing was kept.
         {:else}
           Couldn't load the files: {outcome.message}
         {/if}
-      </p>
+      </div>
     {/if}
   </section>
 

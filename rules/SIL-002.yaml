@@ -1,0 +1,52 @@
+# SIL-002: Legacy authentication
+# Rule metadata: see docs/scoring.md and docs/rules.md. Tests check the schema and every reference URL is checked by pnpm rules:verify-refs.
+id: SIL-002
+title: Legacy authentication
+kind: declarative
+severity: medium
+confidence: high
+requires: []
+requiresAny:
+  - clientApp
+  - userAgent
+needsNonInteractive: false
+modifiers:
+  - hostingNetwork
+  - torExit
+  - newCountry
+  - ztnaEgress
+  - privacyRelay
+  - allowlisted
+description: Sign-in with a legacy protocol (IMAP, POP, SMTP AUTH, MAPI, Exchange ActiveSync or
+  "Other clients") or the BAV2ROPC user agent. Legacy protocols send a username and password and
+  cannot do MFA, which makes them a common route for password spray and credential stuffing.
+falsePositives:
+  - Old multifunction printers, scanners and line-of-business apps that send email with SMTP AUTH.
+  - Exchange ActiveSync on older mobile mail clients.
+references:
+  - title: Block legacy authentication with Conditional Access
+    url: https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-block-legacy-authentication
+  - title: signIn resource type (Microsoft Graph)
+    url: https://learn.microsoft.com/en-us/graph/api/resources/signin?view=graph-rest-1.0
+  - title: 'MITRE ATT&CK T1078.004: Cloud Accounts'
+    url: https://attack.mitre.org/techniques/T1078/004/
+match:
+  any:
+    - field: clientApp
+      matches: ^(Exchange ActiveSync|IMAP\d?|POP\d?|(Authenticated )?SMTP|MAPI( over HTTP)?|Other clients)$
+    - field: toolingKind
+      equals: legacy-auth
+groupBy:
+  - user
+  - clientApp
+  - ip
+evidenceFields:
+  - clientApp
+  - userAgent
+  - authProtocol
+  - authRequirement
+summary: '{user}: {signIns} with legacy authentication ({clientApp}) from {network}.'
+explain: '{user} used {clientApp} {when}: {outcome}. Legacy protocols send the password itself and
+  cannot ask for MFA, so a stolen or guessed password is enough. This is consistent with an old mail
+  client or device, and also with password-based attacks. Check whether this account still needs
+  legacy access; Microsoft recommends blocking it with Conditional Access.'

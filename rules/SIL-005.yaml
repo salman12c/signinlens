@@ -1,0 +1,49 @@
+# SIL-005: Success on an unmanaged device
+# Rule metadata: see docs/scoring.md and docs/rules.md. Tests check the schema and every reference URL is checked by pnpm rules:verify-refs.
+id: SIL-005
+title: Success on an unmanaged device
+kind: declarative
+severity: low
+confidence: medium
+requires:
+  - managed
+  - compliant
+  - status
+needsNonInteractive: false
+modifiers:
+  - sensitiveApp
+  - mobileNetwork
+  - ztnaEgress
+  - privacyRelay
+  - allowlisted
+description: 'Successful sign-in from a device that is neither managed nor compliant. Useful as a
+  Conditional Access gap indicator: if your policies should require a compliant device for this app,
+  something let this through.'
+falsePositives:
+  - Personal phones allowed under a bring-your-own-device policy.
+  - Guest and contractor devices.
+references:
+  - title: Require device compliance with Conditional Access
+    url: https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-all-users-device-compliance
+  - title: What is device identity in Microsoft Entra ID?
+    url: https://learn.microsoft.com/en-us/entra/identity/devices/overview
+match:
+  all:
+    - field: status
+      equals: success
+    - field: unmanaged
+      equals: true
+groupBy:
+  - user
+  - os
+  - app
+evidenceFields:
+  - os
+  - browser
+  - managed
+  - compliant
+  - joinType
+summary: '{user} signed in to {app} from an unmanaged {os} device.'
+explain: '{user} signed in to {app} from a device that is neither managed nor compliant ({os}),
+  {signIns} {when}. If your Conditional Access policies require compliant devices for this app, this
+  sign-in shows a gap. Confirm whether unmanaged devices are allowed here.'

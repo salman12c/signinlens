@@ -1,0 +1,35 @@
+# SIL-007: Hosting, VPN, Tor or cloud network
+# Rule metadata: see docs/scoring.md and docs/rules.md. Tests check the schema and every reference URL is checked by pnpm rules:verify-refs.
+id: SIL-007
+title: Hosting, VPN, Tor or cloud network
+kind: code
+severity: low
+confidence: high
+requires: []
+requiresAny:
+  - asn
+  - ip
+needsNonInteractive: false
+modifiers:
+  - torExit
+  - newCountry
+  - sensitiveApp
+  - unmanagedDevice
+  - ztnaEgress
+  - privacyRelay
+  - allowlisted
+description:
+  'Successful interactive sign-in from a network that people do not usually sit on: a hosting
+  provider, a commercial VPN, a public cloud or a Tor exit. Classified by ASN (both editions) and,
+  in the full edition, by IP range and Tor list. Corporate secure web gateways, privacy relays and
+  your allowlist turn it down to information.'
+falsePositives:
+  - Corporate VPNs and egress hosted in a cloud (load your egress ranges into the allowlist).
+  - Staff who use a personal VPN service.
+references:
+  - title: 'Conditional Access: using network signals'
+    url: https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-assignment-network
+  - title: 'MITRE ATT&CK T1090: Proxy'
+    url: https://attack.mitre.org/techniques/T1090/
+  - title: 'MITRE ATT&CK T1090.003: Multi-hop Proxy'
+    url: https://attack.mitre.org/techniques/T1090/003/

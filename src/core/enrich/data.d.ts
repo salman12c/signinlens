@@ -27,3 +27,7 @@ declare module 'virtual:sil-curated/*' {
   const data: unknown;
   export default data;
 }
+declare module 'virtual:sil-rules' {
+  const rules: unknown[];
+  export default rules;
+}

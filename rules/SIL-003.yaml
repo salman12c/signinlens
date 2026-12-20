@@ -1,0 +1,54 @@
+# SIL-003: Device code flow
+# Rule metadata: see docs/scoring.md and docs/rules.md. Tests check the schema and every reference URL is checked by pnpm rules:verify-refs.
+id: SIL-003
+title: Device code flow
+kind: declarative
+severity: medium
+confidence: high
+requires: []
+requiresAny:
+  - originalTransferMethod
+  - authProtocol
+needsNonInteractive: false
+modifiers:
+  - unmanagedDevice
+  - sensitiveApp
+  - hostingNetwork
+  - torExit
+  - newCountry
+  - ztnaEgress
+  - privacyRelay
+  - allowlisted
+description: 'Sign-in completed with the device code flow, where the user types a code shown by
+  another device. Microsoft describes device code flow as a high-risk method that can be part of a
+  phishing attack: someone else requests the code and the user signs in on their behalf.'
+falsePositives:
+  - Signing in on TVs, conference room devices, IoT devices or command-line tools that have no
+    browser.
+references:
+  - title: Authentication flows as a condition in Conditional Access policy
+    url: https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-authentication-flows
+  - title: 'MITRE ATT&CK T1566.002: Spearphishing Link'
+    url: https://attack.mitre.org/techniques/T1566/002/
+  - title: 'MITRE ATT&CK T1528: Steal Application Access Token'
+    url: https://attack.mitre.org/techniques/T1528/
+match:
+  any:
+    - field: originalTransferMethod
+      matches: device ?code
+    - field: authProtocol
+      matches: device ?code
+groupBy:
+  - user
+  - ip
+evidenceFields:
+  - authProtocol
+  - originalTransferMethod
+  - clientApp
+  - managed
+  - compliant
+summary: '{user} signed in with device code flow from {network}.'
+explain: '{user} completed {signIns} using the device code flow {when}, to {apps}, from {network}:
+  {outcome}. In device code phishing, the person enters a code that someone else requested, and that
+  party receives the tokens. Confirm with the user that they started this sign-in on a device
+  without a browser; if they did not, treat the tokens as exposed.'

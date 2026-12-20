@@ -1,0 +1,57 @@
+# SIL-014: Token protection unbound on a native app
+# Rule metadata: see docs/scoring.md and docs/rules.md. Tests check the schema and every reference URL is checked by pnpm rules:verify-refs.
+id: SIL-014
+title: Token protection unbound on a native app
+kind: declarative
+severity: low
+confidence: medium
+requires:
+  - tokenProtectionSession
+  - clientApp
+needsNonInteractive: false
+modifiers:
+  - hostingNetwork
+  - torExit
+  - newCountry
+  - allowlisted
+description: A sign-in from a desktop or mobile app to Exchange Online, SharePoint Online or Teams
+  on a registered or joined device whose session was explicitly unbound. Token protection binds
+  sessions to the device for exactly these native clients, so an unbound session where binding is
+  possible deserves a look. Browser sign-ins are outside token protection and are never flagged.
+falsePositives:
+  - 'Tenants that do not use a token protection policy: unbound is then normal.'
+  - Clients and OS versions Microsoft does not support for token protection (status codes 1006,
+    1008).
+references:
+  - title: Token protection in Conditional Access
+    url: https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-token-protection
+  - title: 'Token protection deployment guide: Windows'
+    url: https://learn.microsoft.com/en-us/entra/identity/conditional-access/deployment-guide-token-protection-windows
+match:
+  all:
+    - field: tokenProtectionSession
+      equals: unbound
+    - field: clientApp
+      matches: ^mobile apps and desktop clients$
+    - any:
+        - field: resourceId
+          in:
+            - 00000002-0000-0ff1-ce00-000000000000
+            - 00000003-0000-0ff1-ce00-000000000000
+        - field: resourceName
+          matches: ^Microsoft Teams
+    - field: joinType
+      present: true
+groupBy:
+  - user
+  - resource
+evidenceFields:
+  - tokenProtectionSession
+  - tokenProtectionSessionStatusCode
+  - joinType
+  - clientApp
+summary: '{user}: unbound session from a desktop or mobile app to {resource}.'
+explain: "{user} signed in to {resource} from a desktop or mobile app on a registered device, but
+  the session was not bound to the device: {tokenProtectionMeaning} ({signIns}, {when}). Bound
+  sessions stop a stolen token from working elsewhere. The export doesn't show whether a token
+  protection policy applies to this user, so check your policy scope before acting."

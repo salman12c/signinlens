@@ -1,0 +1,50 @@
+# SIL-004: Single-factor sign-in succeeded
+# Rule metadata: see docs/scoring.md and docs/rules.md. Tests check the schema and every reference URL is checked by pnpm rules:verify-refs.
+id: SIL-004
+title: Single-factor sign-in succeeded
+kind: declarative
+severity: low
+confidence: high
+requires:
+  - authRequirement
+  - status
+needsNonInteractive: false
+modifiers:
+  - sensitiveApp
+  - unmanagedDevice
+  - hostingNetwork
+  - torExit
+  - newCountry
+  - ztnaEgress
+  - privacyRelay
+  - allowlisted
+description: A successful sign-in where only one factor was required. Weighted higher for
+  administrative tools such as the Azure portal, Azure CLI, Graph command-line tools and the
+  Exchange admin center.
+falsePositives:
+  - Sign-ins from trusted named locations where your policies deliberately do not require MFA.
+  - Accounts excluded from MFA on purpose (break-glass accounts should be documented).
+references:
+  - title: Require MFA for all users with Conditional Access
+    url: https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-all-users-mfa-strength
+  - title: Require MFA for Azure management with Conditional Access
+    url: https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-old-require-mfa-azure-mgmt
+match:
+  all:
+    - field: status
+      equals: success
+    - field: authRequirement
+      matches: single-?factor
+groupBy:
+  - user
+  - app
+  - ip
+evidenceFields:
+  - authRequirement
+  - mfaResult
+  - conditionalAccessStatus
+summary: '{user} signed in to {app} with a single factor from {network}.'
+explain: "{user} signed in to {app} {when} with only one factor required ({signIns}). Anyone with
+  the password could have done the same. The export doesn't include per-policy Conditional Access
+  detail, so we can't tell which policy, if any, chose not to require MFA. Check why MFA was not
+  required here, especially for administrative tools."

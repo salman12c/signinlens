@@ -1,0 +1,32 @@
+# SIL-018: Session continued from a new network long after sign-in
+# Rule metadata: see docs/scoring.md and docs/rules.md. Tests check the schema and every reference URL is checked by pnpm rules:verify-refs.
+id: SIL-018
+title: Session continued from a new network long after sign-in
+kind: code
+severity: low
+confidence: medium
+requires:
+  - sessionId
+needsNonInteractive: true
+modifiers:
+  - hostingNetwork
+  - torExit
+  - newCountry
+  - mfaByClaim
+  - unmanagedDevice
+  - mobileNetwork
+  - ztnaEgress
+  - privacyRelay
+  - allowlisted
+description: Non-interactive activity in a session that begins more than an hour after the last
+  interactive sign-in and comes from a network the interactive sign-ins never used.
+falsePositives:
+  - Laptops resumed from sleep on a different network.
+  - Long-running desktop apps refreshing tokens after the user moves.
+references:
+  - title: Configure adaptive session lifetime policies
+    url: https://learn.microsoft.com/en-us/entra/identity/conditional-access/howto-conditional-access-session-lifetime
+  - title: Continuous access evaluation in Microsoft Entra
+    url: https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-continuous-access-evaluation
+  - title: 'MITRE ATT&CK T1550.001: Application Access Token'
+    url: https://attack.mitre.org/techniques/T1550/001/

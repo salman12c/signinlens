@@ -183,6 +183,7 @@ export class SessionAggregator implements RecordSink {
         apps: {},
         resources: {},
         tooling: {},
+        sensitiveApps: {},
         mfaByClaim: 0,
         unmanaged: 0,
         deviceIds: [],
@@ -200,6 +201,8 @@ export class SessionAggregator implements RecordSink {
     else if (r.status === 'failure') slice.failures++;
     bump(slice.apps, r.appName, LIMITS.MAX_DISTINCT_APPS);
     bump(slice.resources, r.resourceName, LIMITS.MAX_DISTINCT_APPS);
+    const appInfo = this.enricher.app(r.appId);
+    if (appInfo?.sensitive) bump(slice.sensitiveApps, appInfo.name, LIMITS.MAX_DISTINCT_APPS);
     const tool = this.toolingLabel(r.userAgent);
     if (tool) bump(slice.tooling, tool, LIMITS.MAX_DISTINCT_APPS);
     if (this.byClaim(r.mfaResult, authFlags)) slice.mfaByClaim++;

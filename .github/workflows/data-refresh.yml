@@ -33,7 +33,7 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Re-verify curated ASNs (RIPEstat) and app IDs (Microsoft docs)
+      - name: Re-verify curated ASNs (RIPEstat), app IDs (Microsoft docs) and rule reference URLs
         run: pnpm data:verify
       - name: Rebuild datasets from upstream
         run: pnpm data:build

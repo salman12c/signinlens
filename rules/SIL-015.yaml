@@ -1,0 +1,62 @@
+# SIL-015: Guest or cross-tenant access to a sensitive app
+# Rule metadata: see docs/scoring.md and docs/rules.md. Tests check the schema and every reference URL is checked by pnpm rules:verify-refs.
+id: SIL-015
+title: Guest or cross-tenant access to a sensitive app
+kind: declarative
+severity: medium
+confidence: medium
+requires:
+  - status
+requiresAny:
+  - userType
+  - crossTenantAccessType
+  - homeTenantId
+needsNonInteractive: false
+modifiers:
+  - unmanagedDevice
+  - hostingNetwork
+  - torExit
+  - newCountry
+  - ztnaEgress
+  - privacyRelay
+  - allowlisted
+description: A successful sign-in to an administrative or scripting app by a guest, through
+  cross-tenant access, or by a user whose home tenant differs from the resource tenant.
+falsePositives:
+  - Managed service providers administering your tenant with delegated access.
+  - Partners with legitimate admin roles.
+references:
+  - title: Cross-tenant access overview
+    url: https://learn.microsoft.com/en-us/entra/external-id/cross-tenant-access-overview
+  - title: 'MITRE ATT&CK T1078.004: Cloud Accounts'
+    url: https://attack.mitre.org/techniques/T1078/004/
+match:
+  all:
+    - field: status
+      equals: success
+    - field: appSensitive
+      equals: true
+    - any:
+        - field: userType
+          equals: guest
+        - all:
+            - field: crossTenantAccessType
+              present: true
+            - not:
+                field: crossTenantAccessType
+                in:
+                  - none
+        - field: homeTenantId
+          differsFrom: resourceTenantId
+groupBy:
+  - user
+  - sensitiveName
+evidenceFields:
+  - userType
+  - crossTenantAccessType
+  - homeTenantId
+  - resourceTenantId
+summary: '{user} signed in to {sensitiveName} from another tenant.'
+explain: '{user} signed in to {sensitiveName} {when} ({signIns}) from outside this tenant (user
+  type: {userType}). Administrative tools reached from another tenant should match a known partner
+  or provider relationship. Confirm who this is and what they did next.'

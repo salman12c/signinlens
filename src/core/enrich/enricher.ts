@@ -148,6 +148,10 @@ export class Enricher {
     return coords;
   }
 
+  app(id: string | null): AppInfo | null {
+    return this.c.apps.lookup(id);
+  }
+
   tooling(userAgent: string | null): ToolingMatch | null {
     return this.c.tooling.match(userAgent);
   }

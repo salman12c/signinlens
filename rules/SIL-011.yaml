@@ -1,0 +1,30 @@
+# SIL-011: Repeated password failures, then success
+# Rule metadata: see docs/scoring.md and docs/rules.md. Tests check the schema and every reference URL is checked by pnpm rules:verify-refs.
+id: SIL-011
+title: Repeated password failures, then success
+kind: code
+severity: medium
+confidence: medium
+requires:
+  - errorCode
+  - status
+needsNonInteractive: false
+modifiers:
+  - hostingNetwork
+  - torExit
+  - newCountry
+  - unmanagedDevice
+  - sensitiveApp
+  - ztnaEgress
+  - privacyRelay
+  - allowlisted
+description: At least 10 wrong-password or locked-account failures (50126, 50053) for one user
+  within an hour, then a successful sign-in within the following hour.
+falsePositives:
+  - A user who forgot a recently changed password, then remembered it.
+  - A phone or mail client retrying an old password in the background.
+references:
+  - title: Prevent attacks using smart lockout
+    url: https://learn.microsoft.com/en-us/entra/identity/authentication/howto-password-smart-lockout
+  - title: 'MITRE ATT&CK T1110.001: Password Guessing'
+    url: https://attack.mitre.org/techniques/T1110/001/

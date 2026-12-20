@@ -1,6 +1,7 @@
 /** Messages between the UI thread and the analysis worker. */
 import type { CoverageReport, Slot } from '../core/schema/coverage.ts';
 import type { CorrelationStats } from '../core/correlate/index.ts';
+import type { DisabledRule, Severity } from '../core/rules/index.ts';
 import type { FileStats, Progress } from '../core/pipeline.ts';
 
 export interface LoadFile {
@@ -25,6 +26,12 @@ export interface LoadSummary {
   allowlistEntries: number;
   allowlistRejected: number;
   correlation: CorrelationStats & { overflowed: number };
+  /** Findings overview until the findings view lands (phase 9). */
+  findings: {
+    counts: Record<Severity, number>;
+    disabled: DisabledRule[];
+    top: { id: string; ruleId: string; severity: Severity; summary: string }[];
+  };
 }
 
 export type WorkerRequest =

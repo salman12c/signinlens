@@ -1,0 +1,49 @@
+# SIL-006: Conditional Access not applied to a sensitive app
+# Rule metadata: see docs/scoring.md and docs/rules.md. Tests check the schema and every reference URL is checked by pnpm rules:verify-refs.
+id: SIL-006
+title: Conditional Access not applied to a sensitive app
+kind: declarative
+severity: medium
+confidence: medium
+requires:
+  - conditionalAccessStatus
+  - status
+needsNonInteractive: false
+modifiers:
+  - unmanagedDevice
+  - hostingNetwork
+  - torExit
+  - newCountry
+  - ztnaEgress
+  - privacyRelay
+  - allowlisted
+description: A successful sign-in to an administrative or scripting app where no Conditional Access
+  policy applied. CSV exports carry only the overall Conditional Access status, so this rule cannot
+  say which policies were evaluated.
+falsePositives:
+  - Policies scoped to other apps on purpose.
+  - Report-only policies, which do not show as applied.
+references:
+  - title: 'Conditional Access policy insights: monitoring and evaluation'
+    url: https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-conditional-access-report-only
+  - title: Require MFA for Azure management with Conditional Access
+    url: https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-old-require-mfa-azure-mgmt
+match:
+  all:
+    - field: status
+      equals: success
+    - field: conditionalAccessStatus
+      matches: ^not ?applied$
+    - field: appSensitive
+      equals: true
+groupBy:
+  - user
+  - sensitiveName
+evidenceFields:
+  - conditionalAccessStatus
+  - authRequirement
+summary: '{user} signed in to {sensitiveName} with no Conditional Access policy applied.'
+explain: '{user} signed in to {sensitiveName}, an administrative tool, {when} ({signIns}) and the
+  export shows Conditional Access as "Not Applied". The export doesn''t include per-policy
+  Conditional Access detail, so we can''t say which policies were checked or why none applied. Review
+  the policies that should cover {sensitiveName}.'

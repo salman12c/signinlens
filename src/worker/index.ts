@@ -1,7 +1,6 @@
 /// <reference lib="webworker" />
 /**
- * Analysis worker. Parsing, enrichment, correlation (and rules, from phase 7) happen here, off
- * the UI thread. Loaded data stays in this worker; the UI receives summaries and views, never
+ * Analysis worker. Parsing, enrichment, correlation and rules happen here, off the UI thread. Loaded data stays in this worker; the UI receives summaries and views, never
  * the raw non-interactive rows. The worker inherits the page CSP, so it cannot make network
  * requests either.
  */
@@ -9,14 +8,20 @@ import { loadFiles, type LoadResult } from '../core/pipeline.ts';
 import { Enricher, loadCatalogs } from '../core/enrich/enricher.ts';
 import { Allowlist } from '../core/enrich/allowlist.ts';
 import { correlate, SessionAggregator, type Correlation } from '../core/correlate/index.ts';
+import { evaluateRules, type RuleResult } from '../core/rules/index.ts';
 import type { LoadSummary, WorkerRequest, WorkerResponse } from './protocol';
 
 declare const self: DedicatedWorkerGlobalScope;
 
 let current: { jobId: number; controller: AbortController } | null = null;
-// The analysed dataset; rules (phase 7) and the UI's views read it.
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- consumed by rules from phase 7
-let analysed: { load: LoadResult; correlation: Correlation; enricher: Enricher } | null = null;
+// The analysed dataset; the UI's views (phase 9) query it.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- queried by the views in phase 9
+let analysed: {
+  load: LoadResult;
+  correlation: Correlation;
+  enricher: Enricher;
+  rules: RuleResult;
+} | null = null;
 
 const post = (msg: WorkerResponse) => self.postMessage(msg);
 
@@ -54,7 +59,8 @@ async function load(jobId: number, msg: Extract<WorkerRequest, { type: 'load' }>
       return;
     }
     const correlation = correlate(result, sink, enricher);
-    analysed = { load: result, correlation, enricher };
+    const rules = evaluateRules(result, correlation, enricher);
+    analysed = { load: result, correlation, enricher, rules };
     const networkClasses: Record<string, number> = {};
     for (const e of correlation.enrichment) {
       const cls = e.network.classification?.class ?? 'unclassified';
@@ -83,6 +89,13 @@ async function load(jobId: number, msg: Extract<WorkerRequest, { type: 'load' }>
       allowlistEntries: allowlist?.size ?? 0,
       allowlistRejected: allowlist?.rejected.length ?? 0,
       correlation: { ...correlation.stats, overflowed: sink.overflowed },
+      findings: {
+        counts: rules.counts,
+        disabled: rules.disabled,
+        top: rules.findings
+          .slice(0, 5)
+          .map((f) => ({ id: f.id, ruleId: f.ruleId, severity: f.severity, summary: f.summary })),
+      },
     };
     post({ type: 'done', jobId, summary });
   } catch (err) {

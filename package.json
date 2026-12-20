@@ -29,12 +29,15 @@
     "data:build": "tsx scripts/data/build.ts",
     "data:verify-asns": "tsx scripts/data/verify-asns.ts",
     "data:verify-apps": "tsx scripts/data/verify-apps.ts",
-    "data:verify": "pnpm data:verify-asns && pnpm data:verify-apps",
+    "data:verify": "pnpm data:verify-asns && pnpm data:verify-apps && pnpm rules:verify-refs",
     "range-pack": "tsx scripts/range-pack.ts",
     "data:pull": "tsx scripts/data/pull.ts",
     "data:publish": "tsx scripts/data/publish.ts",
     "data:diff": "tsx scripts/data/diff.ts",
-    "data:sources": "tsx scripts/data/sources-md.ts"
+    "data:sources": "tsx scripts/data/sources-md.ts",
+    "golden": "vitest run src/core/rules/golden.test.ts -u",
+    "rules:verify-refs": "tsx scripts/verify-refs.ts",
+    "rules:docs": "tsx scripts/rules-docs.ts && prettier --write docs/rules.md"
   },
   "simple-git-hooks": {
     "pre-commit": "node scripts/check-fixtures.mjs --staged"

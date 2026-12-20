@@ -1,0 +1,28 @@
+# SIL-017: Session seen from several networks
+# Rule metadata: see docs/scoring.md and docs/rules.md. Tests check the schema and every reference URL is checked by pnpm rules:verify-refs.
+id: SIL-017
+title: Session seen from several networks
+kind: code
+severity: low
+confidence: high
+requires:
+  - sessionId
+needsNonInteractive: true
+modifiers:
+  - hostingNetwork
+  - torExit
+  - newCountry
+  - mobileNetwork
+  - ztnaEgress
+  - privacyRelay
+  - allowlisted
+description: The same session ID active from two or more ASNs or countries within an hour of each
+  other, across interactive and non-interactive sign-ins.
+falsePositives:
+  - Roaming between Wi-Fi and a mobile network.
+  - Split-tunnel VPNs that send some traffic through the corporate egress.
+references:
+  - title: Token theft playbook (Microsoft)
+    url: https://learn.microsoft.com/en-us/security/zero-trust/security-operations-playbook-token-theft
+  - title: 'MITRE ATT&CK T1550.001: Application Access Token'
+    url: https://attack.mitre.org/techniques/T1550/001/

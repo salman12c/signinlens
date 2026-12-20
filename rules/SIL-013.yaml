@@ -1,0 +1,34 @@
+# SIL-013: First seen for this user
+# Rule metadata: see docs/scoring.md and docs/rules.md. Tests check the schema and every reference URL is checked by pnpm rules:verify-refs.
+id: SIL-013
+title: First seen for this user
+kind: code
+severity: info
+confidence: medium
+requires:
+  - status
+requiresAny:
+  - location
+  - asn
+  - deviceId
+  - os
+needsNonInteractive: false
+modifiers:
+  - newCountry
+  - hostingNetwork
+  - torExit
+  - unmanagedDevice
+  - sensitiveApp
+  - mobileNetwork
+  - ztnaEgress
+  - privacyRelay
+  - allowlisted
+description: A successful sign-in from a country, network (ASN), device or operating system that the
+  user has not used before within the loaded data, once they have at least 3 earlier successful
+  sign-ins. Baselines cover only the files loaded.
+falsePositives:
+  - Travel, a new phone or laptop, or home broadband changes.
+  - 'Short exports: the less history loaded, the more is "new".'
+references:
+  - title: Sign-in logs in Microsoft Entra ID
+    url: https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-sign-ins

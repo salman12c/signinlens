@@ -1,0 +1,671 @@
+{
+  "counts": {
+    "info": 36,
+    "low": 6,
+    "medium": 8,
+    "high": 15
+  },
+  "scenarios": {
+    "baseline": [
+      {
+        "rule": "SIL-005",
+        "severity": "info",
+        "score": 15,
+        "user": "emily.carter@demo-corp.example",
+        "modifiers": [
+          "mobileNetwork"
+        ]
+      },
+      {
+        "rule": "SIL-005",
+        "severity": "info",
+        "score": 15,
+        "user": "gareth.lloyd@demo-corp.example",
+        "modifiers": [
+          "mobileNetwork"
+        ]
+      },
+      {
+        "rule": "SIL-005",
+        "severity": "info",
+        "score": 15,
+        "user": "hannah.clarke@demo-corp.example",
+        "modifiers": [
+          "mobileNetwork"
+        ]
+      },
+      {
+        "rule": "SIL-005",
+        "severity": "info",
+        "score": 15,
+        "user": "james.okoro@demo-corp.example",
+        "modifiers": [
+          "mobileNetwork"
+        ]
+      },
+      {
+        "rule": "SIL-005",
+        "severity": "info",
+        "score": 15,
+        "user": "laura.bennett@demo-corp.example",
+        "modifiers": [
+          "mobileNetwork"
+        ]
+      },
+      {
+        "rule": "SIL-005",
+        "severity": "info",
+        "score": 15,
+        "user": "mohammed.aziz@demo-corp.example",
+        "modifiers": [
+          "mobileNetwork"
+        ]
+      },
+      {
+        "rule": "SIL-005",
+        "severity": "info",
+        "score": 15,
+        "user": "olivia.hart@demo-corp.example",
+        "modifiers": [
+          "mobileNetwork"
+        ]
+      },
+      {
+        "rule": "SIL-005",
+        "severity": "info",
+        "score": 15,
+        "user": "raj.patel@demo-corp.example",
+        "modifiers": [
+          "mobileNetwork"
+        ]
+      },
+      {
+        "rule": "SIL-005",
+        "severity": "info",
+        "score": 15,
+        "user": "sarah.mitchell@demo-corp.example",
+        "modifiers": [
+          "mobileNetwork"
+        ]
+      },
+      {
+        "rule": "SIL-005",
+        "severity": "info",
+        "score": 15,
+        "user": "sophie.turner@demo-corp.example",
+        "modifiers": [
+          "mobileNetwork"
+        ]
+      },
+      {
+        "rule": "SIL-005",
+        "severity": "info",
+        "score": 15,
+        "user": "tom.becker@demo-corp.example",
+        "modifiers": [
+          "mobileNetwork"
+        ]
+      },
+      {
+        "rule": "SIL-013",
+        "severity": "info",
+        "score": 5,
+        "user": "gareth.lloyd@demo-corp.example",
+        "modifiers": [
+          "unmanagedDevice",
+          "mobileNetwork"
+        ]
+      },
+      {
+        "rule": "SIL-013",
+        "severity": "info",
+        "score": 5,
+        "user": "james.okoro@demo-corp.example",
+        "modifiers": [
+          "unmanagedDevice",
+          "mobileNetwork"
+        ]
+      },
+      {
+        "rule": "SIL-013",
+        "severity": "info",
+        "score": 5,
+        "user": "olivia.hart@demo-corp.example",
+        "modifiers": [
+          "unmanagedDevice",
+          "mobileNetwork"
+        ]
+      },
+      {
+        "rule": "SIL-013",
+        "severity": "info",
+        "score": 5,
+        "user": "raj.patel@demo-corp.example",
+        "modifiers": [
+          "unmanagedDevice",
+          "mobileNetwork"
+        ]
+      },
+      {
+        "rule": "SIL-013",
+        "severity": "info",
+        "score": 5,
+        "user": "sophie.turner@demo-corp.example",
+        "modifiers": [
+          "unmanagedDevice",
+          "mobileNetwork"
+        ]
+      }
+    ],
+    "tokenReplay": [
+      {
+        "rule": "SIL-016",
+        "severity": "high",
+        "score": 100,
+        "user": "priya.shah@demo-corp.example",
+        "modifiers": [
+          "hostingNetwork",
+          "newCountry",
+          "mfaByClaim",
+          "unmanagedDevice"
+        ]
+      },
+      {
+        "rule": "SIL-017",
+        "severity": "medium",
+        "score": 60,
+        "user": "priya.shah@demo-corp.example",
+        "modifiers": [
+          "hostingNetwork",
+          "newCountry"
+        ]
+      },
+      {
+        "rule": "SIL-018",
+        "severity": "high",
+        "score": 80,
+        "user": "priya.shah@demo-corp.example",
+        "modifiers": [
+          "hostingNetwork",
+          "newCountry",
+          "mfaByClaim",
+          "unmanagedDevice"
+        ]
+      }
+    ],
+    "deviceCode": [
+      {
+        "rule": "SIL-003",
+        "severity": "high",
+        "score": 90,
+        "user": "tom.becker@demo-corp.example",
+        "modifiers": [
+          "unmanagedDevice",
+          "hostingNetwork",
+          "newCountry"
+        ]
+      },
+      {
+        "rule": "SIL-005",
+        "severity": "low",
+        "score": 30,
+        "user": "tom.becker@demo-corp.example",
+        "modifiers": []
+      },
+      {
+        "rule": "SIL-007",
+        "severity": "medium",
+        "score": 55,
+        "user": "tom.becker@demo-corp.example",
+        "modifiers": [
+          "newCountry",
+          "unmanagedDevice"
+        ]
+      },
+      {
+        "rule": "SIL-013",
+        "severity": "medium",
+        "score": 50,
+        "user": "tom.becker@demo-corp.example",
+        "modifiers": [
+          "newCountry",
+          "hostingNetwork",
+          "unmanagedDevice"
+        ]
+      },
+      {
+        "rule": "SIL-019",
+        "severity": "high",
+        "score": 75,
+        "user": "tom.becker@demo-corp.example",
+        "modifiers": [
+          "hostingNetwork",
+          "unmanagedDevice"
+        ]
+      }
+    ],
+    "passwordSpray": [
+      {
+        "rule": "SIL-001",
+        "severity": "info",
+        "score": 10,
+        "user": null,
+        "modifiers": []
+      },
+      {
+        "rule": "SIL-004",
+        "severity": "high",
+        "score": 80,
+        "user": "j.smith@demo-corp.example",
+        "modifiers": [
+          "sensitiveApp",
+          "unmanagedDevice",
+          "hostingNetwork",
+          "newCountry"
+        ]
+      },
+      {
+        "rule": "SIL-005",
+        "severity": "low",
+        "score": 40,
+        "user": "j.smith@demo-corp.example",
+        "modifiers": [
+          "sensitiveApp"
+        ]
+      },
+      {
+        "rule": "SIL-006",
+        "severity": "high",
+        "score": 90,
+        "user": "j.smith@demo-corp.example",
+        "modifiers": [
+          "unmanagedDevice",
+          "hostingNetwork",
+          "newCountry"
+        ]
+      },
+      {
+        "rule": "SIL-007",
+        "severity": "high",
+        "score": 65,
+        "user": "j.smith@demo-corp.example",
+        "modifiers": [
+          "newCountry",
+          "sensitiveApp",
+          "unmanagedDevice"
+        ]
+      },
+      {
+        "rule": "SIL-009",
+        "severity": "high",
+        "score": 85,
+        "user": null,
+        "modifiers": [
+          "followedBySuccess",
+          "hostingNetwork"
+        ]
+      },
+      {
+        "rule": "SIL-012",
+        "severity": "high",
+        "score": 80,
+        "user": "j.smith@demo-corp.example",
+        "modifiers": [
+          "sensitiveApp",
+          "unmanagedDevice",
+          "hostingNetwork",
+          "newCountry"
+        ]
+      },
+      {
+        "rule": "SIL-013",
+        "severity": "medium",
+        "score": 60,
+        "user": "j.smith@demo-corp.example",
+        "modifiers": [
+          "newCountry",
+          "hostingNetwork",
+          "unmanagedDevice",
+          "sensitiveApp"
+        ]
+      },
+      {
+        "rule": "SIL-019",
+        "severity": "high",
+        "score": 75,
+        "user": "j.smith@demo-corp.example",
+        "modifiers": [
+          "hostingNetwork",
+          "unmanagedDevice"
+        ]
+      }
+    ],
+    "mfaFatigue": [
+      {
+        "rule": "SIL-001",
+        "severity": "info",
+        "score": 10,
+        "user": "olivia.hart@demo-corp.example",
+        "modifiers": []
+      },
+      {
+        "rule": "SIL-005",
+        "severity": "low",
+        "score": 30,
+        "user": "olivia.hart@demo-corp.example",
+        "modifiers": []
+      },
+      {
+        "rule": "SIL-007",
+        "severity": "medium",
+        "score": 55,
+        "user": "olivia.hart@demo-corp.example",
+        "modifiers": [
+          "newCountry",
+          "unmanagedDevice"
+        ]
+      },
+      {
+        "rule": "SIL-010",
+        "severity": "high",
+        "score": 90,
+        "user": "olivia.hart@demo-corp.example",
+        "modifiers": [
+          "followedBySuccess",
+          "hostingNetwork",
+          "newCountry",
+          "unmanagedDevice"
+        ]
+      },
+      {
+        "rule": "SIL-013",
+        "severity": "medium",
+        "score": 50,
+        "user": "olivia.hart@demo-corp.example",
+        "modifiers": [
+          "newCountry",
+          "hostingNetwork",
+          "unmanagedDevice"
+        ]
+      }
+    ],
+    "legacyAuth": [
+      {
+        "rule": "SIL-002",
+        "severity": "high",
+        "score": 80,
+        "user": "gareth.lloyd@demo-corp.example",
+        "modifiers": [
+          "hostingNetwork",
+          "newCountry"
+        ]
+      },
+      {
+        "rule": "SIL-004",
+        "severity": "high",
+        "score": 70,
+        "user": "gareth.lloyd@demo-corp.example",
+        "modifiers": [
+          "unmanagedDevice",
+          "hostingNetwork",
+          "newCountry"
+        ]
+      },
+      {
+        "rule": "SIL-005",
+        "severity": "low",
+        "score": 30,
+        "user": "gareth.lloyd@demo-corp.example",
+        "modifiers": []
+      },
+      {
+        "rule": "SIL-007",
+        "severity": "medium",
+        "score": 55,
+        "user": "gareth.lloyd@demo-corp.example",
+        "modifiers": [
+          "newCountry",
+          "unmanagedDevice"
+        ]
+      },
+      {
+        "rule": "SIL-012",
+        "severity": "high",
+        "score": 70,
+        "user": "gareth.lloyd@demo-corp.example",
+        "modifiers": [
+          "unmanagedDevice",
+          "hostingNetwork",
+          "newCountry"
+        ]
+      },
+      {
+        "rule": "SIL-013",
+        "severity": "medium",
+        "score": 50,
+        "user": "gareth.lloyd@demo-corp.example",
+        "modifiers": [
+          "newCountry",
+          "hostingNetwork",
+          "unmanagedDevice"
+        ]
+      }
+    ],
+    "impossibleTravel": [
+      {
+        "rule": "SIL-005",
+        "severity": "low",
+        "score": 30,
+        "user": "hannah.clarke@demo-corp.example",
+        "modifiers": []
+      },
+      {
+        "rule": "SIL-008",
+        "severity": "high",
+        "score": 75,
+        "user": "hannah.clarke@demo-corp.example",
+        "modifiers": [
+          "newCountry",
+          "unmanagedDevice"
+        ]
+      },
+      {
+        "rule": "SIL-013",
+        "severity": "low",
+        "score": 35,
+        "user": "hannah.clarke@demo-corp.example",
+        "modifiers": [
+          "newCountry",
+          "unmanagedDevice"
+        ]
+      }
+    ],
+    "zscaler": [
+      {
+        "rule": "SIL-007",
+        "severity": "info",
+        "score": 0,
+        "user": "ben.ward@demo-corp.example",
+        "modifiers": [
+          "ztnaEgress",
+          "allowlisted"
+        ]
+      },
+      {
+        "rule": "SIL-007",
+        "severity": "info",
+        "score": 0,
+        "user": "ben.ward@demo-corp.example",
+        "modifiers": [
+          "ztnaEgress",
+          "allowlisted"
+        ]
+      },
+      {
+        "rule": "SIL-007",
+        "severity": "info",
+        "score": 0,
+        "user": "ben.ward@demo-corp.example",
+        "modifiers": [
+          "newCountry",
+          "ztnaEgress",
+          "allowlisted"
+        ]
+      },
+      {
+        "rule": "SIL-007",
+        "severity": "info",
+        "score": 0,
+        "user": "ben.ward@demo-corp.example",
+        "modifiers": [
+          "ztnaEgress",
+          "allowlisted"
+        ]
+      },
+      {
+        "rule": "SIL-007",
+        "severity": "info",
+        "score": 0,
+        "user": "ben.ward@demo-corp.example",
+        "modifiers": [
+          "ztnaEgress",
+          "allowlisted"
+        ]
+      },
+      {
+        "rule": "SIL-007",
+        "severity": "info",
+        "score": 0,
+        "user": "chloe.adams@demo-corp.example",
+        "modifiers": [
+          "ztnaEgress",
+          "allowlisted"
+        ]
+      },
+      {
+        "rule": "SIL-007",
+        "severity": "info",
+        "score": 0,
+        "user": "chloe.adams@demo-corp.example",
+        "modifiers": [
+          "ztnaEgress",
+          "allowlisted"
+        ]
+      },
+      {
+        "rule": "SIL-007",
+        "severity": "info",
+        "score": 0,
+        "user": "chloe.adams@demo-corp.example",
+        "modifiers": [
+          "ztnaEgress",
+          "allowlisted"
+        ]
+      },
+      {
+        "rule": "SIL-007",
+        "severity": "info",
+        "score": 0,
+        "user": "chloe.adams@demo-corp.example",
+        "modifiers": [
+          "newCountry",
+          "ztnaEgress",
+          "allowlisted"
+        ]
+      },
+      {
+        "rule": "SIL-007",
+        "severity": "info",
+        "score": 0,
+        "user": "chloe.adams@demo-corp.example",
+        "modifiers": [
+          "ztnaEgress",
+          "allowlisted"
+        ]
+      },
+      {
+        "rule": "SIL-013",
+        "severity": "info",
+        "score": 0,
+        "user": "ben.ward@demo-corp.example",
+        "modifiers": [
+          "newCountry",
+          "ztnaEgress",
+          "allowlisted"
+        ]
+      },
+      {
+        "rule": "SIL-013",
+        "severity": "info",
+        "score": 0,
+        "user": "chloe.adams@demo-corp.example",
+        "modifiers": [
+          "newCountry",
+          "ztnaEgress",
+          "allowlisted"
+        ]
+      }
+    ],
+    "privateRelay": [
+      {
+        "rule": "SIL-005",
+        "severity": "info",
+        "score": 10,
+        "user": "daniel.okafor@demo-corp.example",
+        "modifiers": [
+          "privacyRelay"
+        ]
+      },
+      {
+        "rule": "SIL-007",
+        "severity": "info",
+        "score": 20,
+        "user": "daniel.okafor@demo-corp.example",
+        "modifiers": [
+          "unmanagedDevice",
+          "privacyRelay"
+        ]
+      },
+      {
+        "rule": "SIL-007",
+        "severity": "info",
+        "score": 20,
+        "user": "daniel.okafor@demo-corp.example",
+        "modifiers": [
+          "unmanagedDevice",
+          "privacyRelay"
+        ]
+      },
+      {
+        "rule": "SIL-007",
+        "severity": "info",
+        "score": 20,
+        "user": "daniel.okafor@demo-corp.example",
+        "modifiers": [
+          "unmanagedDevice",
+          "privacyRelay"
+        ]
+      },
+      {
+        "rule": "SIL-007",
+        "severity": "info",
+        "score": 20,
+        "user": "daniel.okafor@demo-corp.example",
+        "modifiers": [
+          "unmanagedDevice",
+          "privacyRelay"
+        ]
+      },
+      {
+        "rule": "SIL-007",
+        "severity": "info",
+        "score": 20,
+        "user": "daniel.okafor@demo-corp.example",
+        "modifiers": [
+          "unmanagedDevice",
+          "privacyRelay"
+        ]
+      }
+    ]
+  }
+}

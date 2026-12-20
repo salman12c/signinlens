@@ -1,0 +1,30 @@
+# SIL-019: Tooling or unusual app inside a session
+# Rule metadata: see docs/scoring.md and docs/rules.md. Tests check the schema and every reference URL is checked by pnpm rules:verify-refs.
+id: SIL-019
+title: Tooling or unusual app inside a session
+kind: code
+severity: medium
+confidence: high
+requires:
+  - sessionId
+needsNonInteractive: true
+modifiers:
+  - hostingNetwork
+  - torExit
+  - newCountry
+  - unmanagedDevice
+  - ztnaEgress
+  - privacyRelay
+  - allowlisted
+description: Non-interactive token use inside a user's session from a script or tool user agent, or
+  to an administrative app the user never signed in to interactively.
+falsePositives:
+  - Administrators whose scripts reuse their own session.
+  - Microsoft apps that call administrative APIs in the background.
+references:
+  - title: Token theft playbook (Microsoft)
+    url: https://learn.microsoft.com/en-us/security/zero-trust/security-operations-playbook-token-theft
+  - title: 'MITRE ATT&CK T1528: Steal Application Access Token'
+    url: https://attack.mitre.org/techniques/T1528/
+  - title: 'MITRE ATT&CK T1059: Command and Scripting Interpreter'
+    url: https://attack.mitre.org/techniques/T1059/

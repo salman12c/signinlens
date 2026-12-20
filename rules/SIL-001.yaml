@@ -1,0 +1,21 @@
+# SIL-001: Error code explained
+# Rule metadata: see docs/scoring.md and docs/rules.md. Tests check the schema and every reference URL is checked by pnpm rules:verify-refs.
+id: SIL-001
+title: Error code explained
+kind: code
+severity: info
+confidence: high
+requires:
+  - errorCode
+needsNonInteractive: false
+modifiers: []
+description: 'Explains each failure or interruption code in plain English: what Microsoft says it
+  means, the likely cause and what to check next. One finding per error code and IP address.'
+falsePositives:
+  - Many codes are routine interruptions (for example 50074, MFA required) that every user sees
+    during normal sign-in.
+references:
+  - title: Microsoft Entra authentication and authorization error codes
+    url: https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes
+  - title: Learn about the sign-in log activity details
+    url: https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-sign-in-log-activity-details
