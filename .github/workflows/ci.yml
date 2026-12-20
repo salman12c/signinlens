@@ -28,6 +28,8 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Fetch pinned datasets (verified by SHA-256)
+        run: pnpm data:pull
       - name: Fixture guard (no real sign-in data)
         run: pnpm check:fixtures
       - name: Synthetic fixtures are exactly the generator's output

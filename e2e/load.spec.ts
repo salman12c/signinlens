@@ -21,6 +21,9 @@ test('loads the synthetic exports through the worker with zero egress', async ({
   await expect(page.getByTestId('interactive-rows')).toHaveText('334');
   await expect(page.getByTestId('noninteractive-rows')).toHaveText('396');
   await expect(page.getByTestId('coverage')).toContainText('57 of 57 known columns found');
+  // Datasets decoded in the browser (both editions classify from the ASN column).
+  await expect(page.getByTestId('network-classes')).toContainText('vpn-provider 215');
+  await expect(page.getByTestId('network-classes')).toContainText('privacy-relay 5');
   expect(trust.egress).toEqual([]);
   expect(await trust.storage()).toEqual([]);
   expect(trust.violations).toEqual([]);

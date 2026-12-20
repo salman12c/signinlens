@@ -1,0 +1,28 @@
+# User agents sent by scripts, HTTP libraries and command-line tools rather than people's
+# browsers or Microsoft's own apps (both editions). Patterns are case-insensitive regular
+# expressions matched against the export's "User agent" column. Used by SIL-002, SIL-012, SIL-019.
+#
+# kind: legacy-auth | http-library | cli | scripting
+- {
+    pattern: '^BAV2ROPC$',
+    label: BAV2ROPC (legacy basic-auth to OAuth bridge),
+    kind: legacy-auth,
+    note: Seen when Exchange basic or legacy authentication is translated to ROPC.,
+  }
+- { pattern: '\bpython-requests/', label: Python requests, kind: http-library }
+- { pattern: '\baiohttp/', label: Python aiohttp, kind: http-library }
+- { pattern: '\bpython-urllib|\bPython-urllib/', label: Python urllib, kind: http-library }
+- { pattern: '\bhttpx/', label: Python httpx, kind: http-library }
+- { pattern: '\baxios/', label: axios (Node.js), kind: http-library }
+- { pattern: '\bnode-fetch\b', label: node-fetch (Node.js), kind: http-library }
+- { pattern: '^undici\b|\bundici/', label: undici (Node.js), kind: http-library }
+- { pattern: '\bGo-http-client/', label: Go net/http, kind: http-library }
+- { pattern: '\bokhttp/', label: OkHttp, kind: http-library }
+- { pattern: '\bApache-HttpClient/', label: Apache HttpClient (Java), kind: http-library }
+- { pattern: '^Java/', label: Java runtime, kind: http-library }
+- { pattern: '\blibwww-perl/', label: Perl LWP, kind: http-library }
+- { pattern: '\bRuby\b|\bFaraday v', label: Ruby HTTP client, kind: http-library }
+- { pattern: '^curl/', label: curl, kind: cli }
+- { pattern: '^Wget/', label: Wget, kind: cli }
+- { pattern: '\bWindowsPowerShell/', label: Windows PowerShell, kind: scripting }
+- { pattern: '\bPowerShell/\d', label: PowerShell, kind: scripting }

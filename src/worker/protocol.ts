@@ -19,11 +19,15 @@ export interface LoadSummary {
   first: number | null;
   last: number | null;
   elapsedMs: number;
+  /** Interactive sign-ins per network class (enrichment smoke check until the overview lands). */
+  networkClasses: Record<string, number>;
+  allowlistEntries: number;
+  allowlistRejected: number;
 }
 
 export type WorkerRequest =
   | { type: 'ping' }
-  | { type: 'load'; jobId: number; files: LoadFile[] }
+  | { type: 'load'; jobId: number; files: LoadFile[]; allowlist?: string }
   | { type: 'cancel'; jobId: number };
 
 export type WorkerResponse =

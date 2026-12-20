@@ -1,0 +1,112 @@
+# Plain-English summaries for the most common Entra error codes (both editions).
+# Each summary restates Microsoft's description (bundled dataset `error-codes`, from the
+# Entra documentation, CC BY 4.0) in simpler words; `next` is SignInLens's analyst guidance.
+# Codes missing from Microsoft's error reference cite where their meaning comes from.
+#
+# category: credentials | mfa | conditional-access | device | account | consent | token | interrupt
+# expected: true when the code is a normal part of sign-in and not worth attention by itself.
+'50126':
+  category: credentials
+  plain: Wrong username or password.
+  next: One failure is usually a typo. Many failures from one IP against many accounts point to password spraying; many against one account point to guessing.
+'50053':
+  category: credentials
+  plain: The account is locked after too many wrong passwords, or the sign-in came from an IP Microsoft has seen being used maliciously.
+  next: Check the failure reason text to see which. Either way, look at what this IP did against other accounts.
+'50055':
+  category: account
+  plain: The user's password has expired.
+  next: Usually benign. The user is offered a password reset.
+'50057':
+  category: account
+  plain: The account is disabled.
+  next: Attempts against disabled accounts can be a sign of someone working through an old list of usernames.
+'50034':
+  category: account
+  plain: The account doesn't exist in this tenant.
+  next: Mistyped usernames are common. Many of these from one IP suggest username enumeration.
+'50074':
+  category: mfa
+  plain: MFA was required and the user didn't pass it in this attempt.
+  expected: true
+  next: Normal when a sign-in is waiting for MFA. Look for the next attempt from the same user.
+'50076':
+  category: mfa
+  plain: MFA is required for this sign-in (for example by Conditional Access or a new location), and the client must ask again.
+  expected: true
+  next: Normal on its own. A long run of these without a success can mean the person signing in couldn't complete MFA.
+'50079':
+  category: mfa
+  plain: The user has to register MFA security info before they can continue.
+  next: Expected for new accounts. Registration by someone other than the real user is a known takeover path, so check where it came from.
+'50072':
+  category: mfa
+  plain: The user has to enrol in MFA (interactive).
+  next: As for 50079.
+'500121':
+  category: mfa
+  plain: The user didn't complete the MFA prompt (strong authentication failed).
+  source: 'Microsoft Entra docs: "Troubleshoot sign-in errors" (500121: user didn''t complete the MFA prompt) and the security operations guide ("Authentication failed during strong authentication request").'
+  next: A few are normal. Repeated denials or timeouts followed by an approval are consistent with MFA fatigue.
+'50158':
+  category: interrupt
+  plain: An external challenge (such as terms of use or a third-party MFA provider) still had to be completed.
+  expected: true
+  next: Not a failure on its own; look at what happened next.
+'50140':
+  category: interrupt
+  plain: The "Keep me signed in" prompt interrupted the sign-in.
+  expected: true
+  next: Normal. No action needed.
+'50199':
+  category: interrupt
+  plain: Entra asked the user to confirm the sign-in for security reasons (common in mobile browsers).
+  expected: true
+  next: Normal. No action needed.
+'53003':
+  category: conditional-access
+  plain: Conditional Access blocked the sign-in.
+  next: The export doesn't say which policy. Check the sign-in in the portal or in Sentinel for the policy name.
+'53000':
+  category: device
+  plain: Conditional Access requires a compliant device, and this one isn't.
+  next: Expected for personal devices. Repeated attempts from unmanaged devices can mean someone is testing your policies.
+'530032':
+  category: conditional-access
+  plain: A tenant security policy blocked the request.
+  next: Check which tenant-level security policy applies.
+'530035':
+  category: conditional-access
+  plain: Security defaults blocked the request, for example because it used legacy authentication.
+  next: Look for legacy protocols or risky sign-in patterns from the same IP.
+'50097':
+  category: device
+  plain: Device authentication is required.
+  next: Usually a device-based Conditional Access requirement.
+'50105':
+  category: consent
+  plain: The user isn't assigned to this application.
+  next: Normal if the user shouldn't have access. Repeated attempts at many apps can be reconnaissance.
+'65001':
+  category: consent
+  plain: Nobody has consented to this application using the requested permissions.
+  next: Check which app asked. Unexpected consent prompts can be part of consent phishing.
+'700082':
+  category: token
+  plain: The refresh token expired because it wasn't used for a long time.
+  expected: true
+  next: Normal token lifecycle.
+'70043':
+  category: token
+  plain: The refresh token expired because of a Conditional Access sign-in frequency rule.
+  expected: true
+  next: Normal; the user has to sign in again.
+'50173':
+  category: token
+  plain: The token was revoked, for example after a password change or reset.
+  next: Expected after a reset. Continued use of revoked tokens from another network is worth a look.
+'50133':
+  category: token
+  plain: The session is no longer valid because the password expired or was changed recently.
+  expected: true
+  next: Normal after a password change.

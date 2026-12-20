@@ -6,6 +6,8 @@
  * requests either.
  */
 import { loadFiles, SummarySink, type LoadResult } from '../core/pipeline.ts';
+import { Enricher, loadCatalogs } from '../core/enrich/enricher.ts';
+import { Allowlist } from '../core/enrich/allowlist.ts';
 import type { LoadSummary, WorkerRequest, WorkerResponse } from './protocol';
 
 declare const self: DedicatedWorkerGlobalScope;
@@ -24,6 +26,9 @@ async function load(jobId: number, msg: Extract<WorkerRequest, { type: 'load' }>
   loaded = null;
   const started = performance.now();
   const sink = new SummarySink();
+  // Start decoding datasets while the files stream in.
+  const catalogsReady = loadCatalogs();
+  const allowlist = msg.allowlist ? Allowlist.parse(msg.allowlist) : null;
   let lastProgress = 0;
   try {
     const result = await loadFiles(
@@ -47,6 +52,12 @@ async function load(jobId: number, msg: Extract<WorkerRequest, { type: 'load' }>
       post({ type: 'cancelled', jobId });
       return;
     }
+    const enricher = new Enricher(await catalogsReady, allowlist);
+    const networkClasses: Record<string, number> = {};
+    for (const r of result.interactive) {
+      const cls = enricher.network(r.ip, r.asn).classification?.class ?? 'unclassified';
+      networkClasses[cls] = (networkClasses[cls] ?? 0) + 1;
+    }
     loaded = { result, nonInteractive: sink };
     const users = new Set(sink.users);
     let first = sink.first;
@@ -67,6 +78,9 @@ async function load(jobId: number, msg: Extract<WorkerRequest, { type: 'load' }>
       first,
       last,
       elapsedMs: Math.round(performance.now() - started),
+      networkClasses,
+      allowlistEntries: allowlist?.size ?? 0,
+      allowlistRejected: allowlist?.rejected.length ?? 0,
     };
     post({ type: 'done', jobId, summary });
   } catch (err) {

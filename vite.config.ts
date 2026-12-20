@@ -3,6 +3,7 @@ import { defineConfig } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { cspPlugin } from './vite/csp-plugin.ts';
+import { datasetsPlugin } from './vite/datasets-plugin.ts';
 import { resolveBuildInfo, resolveEdition } from './vite/build-info.ts';
 
 export default defineConfig(({ mode }) => {
@@ -10,7 +11,7 @@ export default defineConfig(({ mode }) => {
   const info = resolveBuildInfo(edition);
 
   return {
-    plugins: [svelte(), viteSingleFile(), cspPlugin()],
+    plugins: [datasetsPlugin(edition), svelte(), viteSingleFile(), cspPlugin()],
     define: {
       // Replaced with literals at build time, so `if (EDITION === 'full')` branches are
       // removed entirely from the lite bundle (see src/edition.ts).
@@ -19,6 +20,8 @@ export default defineConfig(({ mode }) => {
     },
     worker: {
       format: 'iife',
+      // Worker bundles don't inherit the main plugin list.
+      plugins: () => [datasetsPlugin(edition)],
     },
     build: {
       outDir: `dist/${edition}`,
