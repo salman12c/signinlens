@@ -1,0 +1,2 @@
+﻿"Request ID","Date","Authentication method","Authentication method detail","Succeeded","Result detail","Requirement"
+00000000-0000-4000-8000-000000000001,2026-01-05T09:14:22Z,Previously satisfied,,true,MFA requirement satisfied by claim in the token,

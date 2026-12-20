@@ -1,6 +1,8 @@
 import { execFileSync } from 'node:child_process';
 
-export type Edition = 'full' | 'lite';
+import type { Edition } from '../src/core/schema/edition.ts';
+
+export type { Edition };
 
 export interface BuildInfo {
   edition: Edition;
