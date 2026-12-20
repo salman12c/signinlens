@@ -136,6 +136,8 @@ pnpm e2e           # Playwright trust tests against both built files
 See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, and
 [docs/self-host.md](docs/self-host.md) to host or build your own copy.
 
+Built with [Claude Code](https://claude.com/claude-code).
+
 Not affiliated with or endorsed by Microsoft. "Entra ID" is used descriptively only.
 
 Licensed under the [MIT License](LICENSE).
