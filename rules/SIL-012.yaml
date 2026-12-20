@@ -44,6 +44,7 @@ evidenceFields:
   - clientApp
   - browser
 summary: '{user} signed in with {toolingLabel} from {network}.'
+context: 'The user agent is {toolingLabel}, a script or tool rather than a browser.'
 explain: "{user} signed in to {apps} {when} with the user agent of {toolingLabel}, which is a script
   or tool rather than a person's browser ({signIns}). This is consistent with automation or an
   administrator's script, and also with someone replaying stolen credentials from a tool. Confirm

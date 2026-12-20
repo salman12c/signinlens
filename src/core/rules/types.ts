@@ -33,6 +33,8 @@ export interface RuleMeta {
   summary?: string;
   /** Template for the explanation. */
   explain?: string;
+  /** Template for the sentence a sign-in's narrative card uses for this finding. */
+  context?: string;
   /** Canonical fields listed as evidence, with their values. */
   evidenceFields?: string[];
 }
@@ -89,6 +91,8 @@ export interface Finding {
   summary: string;
   /** Longer explanation: what happened, why it matters, what the export can't tell us. */
   explanation: string;
+  /** One sentence for the narrative card of a sign-in this finding rests on (null: nothing to add). */
+  context: string | null;
   evidence: EvidenceField[];
   /** Interactive record indexes (time-sorted array) this finding rests on. */
   records: number[];

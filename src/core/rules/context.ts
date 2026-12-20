@@ -25,6 +25,10 @@ export interface NetFacts {
   allowlisted: boolean;
   /** Short description: "M247 (VPN provider)". */
   label: string;
+  /** Network name alone, e.g. "M247" (or "AS9009"). */
+  name: string;
+  /** What kind of network, e.g. "VPN provider"; null when unclassified. */
+  kind: string | null;
   /** Class name for display, e.g. "vpn-provider" or "tor-exit". */
   className: string | null;
 }
@@ -132,6 +136,8 @@ export class RuleContext {
       allowlisted: !!net.allowlisted,
       // "M247 (VPN provider)", or "Datacamp (CDN77), VPN provider" when the name has brackets.
       label: kind ? (name.includes('(') ? `${name}, ${kind}` : `${name} (${kind})`) : name,
+      name,
+      kind,
       className,
     };
   }

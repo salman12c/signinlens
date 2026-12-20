@@ -49,7 +49,7 @@ export async function analyseFixtures(
   const load = await loadFiles(files, { edition: 'full', nonInteractiveSink: aggregator });
   const correlation = correlate(load, aggregator, enricher);
   const result = evaluateRules(load, correlation, enricher);
-  return { load, correlation, result };
+  return { load, correlation, result, enricher };
 }
 
 /** Scenario a finding belongs to: the first scenario sharing an IP or session ID, else baseline. */

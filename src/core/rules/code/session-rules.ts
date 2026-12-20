@@ -110,6 +110,7 @@ export const tokenReplay: CodeRule = {
         records: j.session.records,
         nonInteractive: [{ summary: j.summary.index, slices: sliceIdx }],
         facts,
+        context: `A session that carries on from a different network${slices.some((s) => s.divergence?.country) ? ' and country' : ''} is consistent with token replay: someone else using the tokens this sign-in produced.`,
         summary: `${user}: session signed in on ${ctx.netFacts(ctx.enrichment[j.session.records[0]!]!.network).label}, then used from ${list(slices.map((s) => ctx.sliceFacts(s).label))}.`,
         explanation:
           `${user} signed in interactively at ${fmtTime(j.session.first)} from ${interactiveWhere(ctx, j.session)}. ` +
@@ -321,6 +322,7 @@ export const sessionTooling: CodeRule = {
           { summary: j.summary.index, slices: hits.map((h) => j.summary.slices.indexOf(h.slice)) },
         ],
         facts,
+        context: `Later in the session, its tokens were used with ${list(what as string[])}, which is consistent with someone using them from their own tooling.`,
         summary: `${user}: session tokens used with ${list(what as string[])}.`,
         explanation:
           `${user} signed in interactively at ${fmtTime(j.session.first)} from ${interactiveWhere(ctx, j.session)}. ` +

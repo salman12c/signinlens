@@ -223,6 +223,7 @@ function check(ctx: RuleContext, a: number, b: number, emit: (d: FindingDraft) =
     user,
     records: [a, b],
     facts,
+    context: `Sign-ins from ${ca.label} and ${cb.label} ${fmtDuration(ms)} apart are ${km(distance)} away from each other, faster than any flight, which is consistent with two people using the account or a VPN switched on in between.`,
     summary: `${user} signed in from ${ca.label}, then from ${cb.label} ${fmtDuration(ms)} later (${km(distance)}).`,
     explanation:
       `${user} signed in successfully from ${ca.label} on ${fa.label} at ${fmtTime(ra.timestamp)}, then from ${cb.label} on ${fb.label} at ${fmtClock(rb.timestamp)}: ` +
@@ -286,6 +287,7 @@ export const firstSeen: CodeRule = {
           user,
           records: [i],
           facts,
+          context: `It is the first sign-in from ${list(novel)} for this user in the loaded data.`,
           summary: `${user}: first sign-in from ${list(novel)} in the loaded data.`,
           explanation:
             `At ${fmtTime(t)} ${user} signed in to ${ctx.appName(i)} from ${ctx.place(i)}. New for this user: ${list(novel, 6)}. None of these appear in their ${plural(ctx.historyBefore(user, t), 'earlier successful sign-in')} in the loaded data. ` +

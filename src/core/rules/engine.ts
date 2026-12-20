@@ -30,6 +30,8 @@ export interface FindingDraft {
   facts: ReadonlySet<ModifierId>;
   summary: string;
   explanation: string;
+  /** Sentence for the narrative cards of the sign-ins in `records`. */
+  context?: string;
   evidence: EvidenceField[];
   first: number | null;
   last: number | null;
@@ -145,6 +147,7 @@ export function runRules(
         last: d.last,
         summary: d.summary,
         explanation: d.explanation,
+        context: d.context ?? null,
         evidence: d.evidence,
         records: d.records,
         nonInteractive: d.nonInteractive ?? [],

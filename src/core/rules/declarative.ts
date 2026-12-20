@@ -140,6 +140,7 @@ export function runDeclarative(
       facts: factsUnion,
       summary: fill(meta.summary ?? meta.title, vars),
       explanation: fill(meta.explain ?? '', vars),
+      ...(meta.context ? { context: fill(meta.context, vars) } : {}),
       evidence,
       first,
       last,

@@ -143,6 +143,11 @@ function report(
     users: [...targeted].sort(),
     records: [...idx, ...successes],
     facts,
+    context:
+      `${key.startsWith('ip|') ? 'This IP' : 'This network'} made ${plural(idx.length, 'similar failure')} against ${plural(targeted.size, 'different user')} in ${fmtDuration(Math.max((last ?? 0) - (first ?? 0), 60_000))}, which is consistent with a password spray.` +
+      (successes.length
+        ? ` ${successes.length === 1 ? `One attempt, against ${succeeded[0]!.replace(' at ', ', succeeded at ')}.` : `${successes.length} attempts succeeded: ${list(succeeded)}.`}`
+        : ''),
     summary:
       `${plural(idx.length, 'wrong-password failure')} (50126) against ${plural(targeted.size, 'user')} from ${net.label}` +
       (successes.length ? `, then ${plural(successes.length, 'success', 'successes')}.` : '.'),
@@ -219,6 +224,11 @@ export const mfaFatigue: CodeRule = {
           user,
           records: approval === undefined ? run : [...run, approval],
           facts,
+          context:
+            `It belongs to a run of ${plural(run.length, 'MFA denial or timeout', 'MFA denials or timeouts')} in ${fmtDuration(lastDenial - firstDenial)}` +
+            (approval !== undefined
+              ? ` that ended with an approval at ${fmtClock(ctx.records[approval]!.timestamp)}, which is consistent with MFA fatigue.`
+              : ', which is consistent with someone who has the password pushing prompts.'),
           summary:
             `${user}: ${plural(run.length, 'MFA denial or timeout', 'MFA denials or timeouts')} in ${fmtDuration(lastDenial - firstDenial)}` +
             (approval !== undefined
@@ -279,6 +289,7 @@ export const bruteForce: CodeRule = {
           user,
           records: [...run, success],
           facts: ctx.recordFacts(success),
+          context: `It comes after ${plural(run.length, 'password failure')} in ${fmtDuration(lastFail - firstFail)} that ended in a success, which is consistent with password guessing that worked, or a forgotten new password.`,
           summary: `${user}: ${plural(run.length, 'password failure')} in ${fmtDuration(lastFail - firstFail)}, then a successful sign-in.`,
           explanation:
             `${user} had ${plural(run.length, 'wrong-password or locked-account failure')} from ${fmtRange(firstFail, lastFail)}, from ${plural(ips.length, 'IP address', 'IP addresses')}, ` +

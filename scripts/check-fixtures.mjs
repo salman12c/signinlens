@@ -13,7 +13,7 @@
  *      synthetic/*.csv        must match a SHA-256 in synthetic/manifest.json, which only
  *                             scripts/generate-fixtures.ts writes (CI also regenerates and diffs)
  *      synthetic/*.txt          same rule as synthetic CSVs (the demo allowlist)
- *      synthetic/manifest.json, golden/*.json, README.md, .gitkeep
+ *      synthetic/manifest.json, golden/*.json and golden/*.md (generated test snapshots), README.md, .gitkeep
  * Hooks can be skipped with --no-verify, so CI runs this too.
  */
 import { execFileSync } from 'node:child_process';
@@ -101,7 +101,7 @@ for (const file of files) {
     }
   } else if (
     !/^synthetic\/manifest\.json$/.test(rest) &&
-    !/^golden\/[^/]+\.json$/.test(rest) &&
+    !/^golden\/[^/]+\.(json|md)$/.test(rest) &&
     !/^(README\.md|[^/]+\/\.gitkeep|\.gitkeep)$/.test(rest)
   ) {
     errors.push(`${file}: not an allowed fixture path (see scripts/check-fixtures.mjs)`);
