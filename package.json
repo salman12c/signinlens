@@ -25,7 +25,16 @@
     "prepare": "simple-git-hooks",
     "fixtures": "tsx scripts/generate-fixtures.ts",
     "fixtures:check": "tsx scripts/generate-fixtures.ts && git diff --exit-code -- fixtures/synthetic",
-    "stress": "tsx scripts/generate-fixtures.ts --stress 500000 && vitest run --config vitest.stress.config.ts"
+    "stress": "tsx scripts/generate-fixtures.ts --stress 500000 && vitest run --config vitest.stress.config.ts",
+    "data:build": "tsx scripts/data/build.ts",
+    "data:verify-asns": "tsx scripts/data/verify-asns.ts",
+    "data:verify-apps": "tsx scripts/data/verify-apps.ts",
+    "data:verify": "pnpm data:verify-asns && pnpm data:verify-apps",
+    "range-pack": "tsx scripts/range-pack.ts",
+    "data:pull": "tsx scripts/data/pull.ts",
+    "data:publish": "tsx scripts/data/publish.ts",
+    "data:diff": "tsx scripts/data/diff.ts",
+    "data:sources": "tsx scripts/data/sources-md.ts"
   },
   "simple-git-hooks": {
     "pre-commit": "node scripts/check-fixtures.mjs --staged"

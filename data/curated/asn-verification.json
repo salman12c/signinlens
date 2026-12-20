@@ -1,0 +1,206 @@
+{
+  "source": "RIPEstat as-overview",
+  "verified": "2026-12-20",
+  "results": {
+    "2856": {
+      "holder": "BT-UK-AS British Telecommunications Limited",
+      "ok": true
+    },
+    "3758": {
+      "holder": "SINGNET - SingNet",
+      "ok": true
+    },
+    "5089": {
+      "holder": "NTL Virgin Media Limited",
+      "ok": true
+    },
+    "5607": {
+      "holder": "BSKYB-BROADBAND-AS Sky UK Limited",
+      "ok": true
+    },
+    "6871": {
+      "holder": "Plusnet British Telecommunications Limited",
+      "ok": true
+    },
+    "7473": {
+      "holder": "SINGTEL-AS-AP - Singapore Telecommunications Ltd",
+      "ok": true
+    },
+    "8068": {
+      "holder": "MICROSOFT-CORP-MSN-AS-BLOCK - Microsoft Corporation",
+      "ok": true
+    },
+    "8075": {
+      "holder": "MICROSOFT-CORP-MSN-AS-BLOCK - Microsoft Corporation",
+      "ok": true
+    },
+    "8560": {
+      "holder": "IONOS-AS IONOS SE",
+      "ok": true
+    },
+    "9009": {
+      "holder": "M247 M247 Europe SRL",
+      "ok": true
+    },
+    "12076": {
+      "holder": "MICROSOFT - Microsoft Corporation",
+      "ok": true
+    },
+    "12576": {
+      "holder": "EE EE Limited",
+      "ok": true
+    },
+    "12876": {
+      "holder": "AS12876 Scaleway SAS",
+      "ok": true
+    },
+    "13285": {
+      "holder": "OPALTELECOM-AS Telecomms Remainco Limited",
+      "ok": true
+    },
+    "13335": {
+      "holder": "CLOUDFLARENET - Cloudflare, Inc.",
+      "ok": true
+    },
+    "14061": {
+      "holder": "DIGITALOCEAN-ASN - DigitalOcean, LLC",
+      "ok": true
+    },
+    "14618": {
+      "holder": "AMAZON-AES - Amazon.com, Inc.",
+      "ok": true
+    },
+    "15169": {
+      "holder": "GOOGLE - Google LLC",
+      "ok": true
+    },
+    "16276": {
+      "holder": "OVH OVH SAS",
+      "ok": true
+    },
+    "16509": {
+      "holder": "AMAZON-02 - Amazon.com, Inc.",
+      "ok": true
+    },
+    "19527": {
+      "holder": "GOOGLE-2 - Google LLC",
+      "ok": true
+    },
+    "20473": {
+      "holder": "AS-VULTR - The Constant Company, LLC",
+      "ok": true
+    },
+    "22616": {
+      "holder": "ZSCALER-SJC1 - ZSCALER, INC.",
+      "ok": true
+    },
+    "24940": {
+      "holder": "HETZNER-AS Hetzner Online GmbH",
+      "ok": true
+    },
+    "25135": {
+      "holder": "vodafone_uk_asn Vodafone Limited",
+      "ok": true
+    },
+    "28753": {
+      "holder": "LEASEWEB-DE-FRA-10 Leaseweb Deutschland GmbH",
+      "ok": true
+    },
+    "31898": {
+      "holder": "ORACLE-BMC-31898 - Oracle Corporation",
+      "ok": true
+    },
+    "35228": {
+      "holder": "O2BROADBAND Telefonica UK Limited",
+      "ok": true
+    },
+    "36183": {
+      "holder": "AKAMAI-AS - Akamai Technologies, Inc.",
+      "ok": true
+    },
+    "45102": {
+      "holder": "ALIBABA-CN-NET - Alibaba (US) Technology Co., Ltd.",
+      "ok": true
+    },
+    "51167": {
+      "holder": "CONTABO Contabo GmbH",
+      "ok": true
+    },
+    "53813": {
+      "holder": "ZSCALER-INC - ZSCALER, INC.",
+      "ok": true
+    },
+    "54113": {
+      "holder": "FASTLY - Fastly, Inc.",
+      "ok": true
+    },
+    "54538": {
+      "holder": "PAN0001 - PALO ALTO NETWORKS",
+      "ok": true
+    },
+    "55256": {
+      "holder": "NETSKOPE - Netskope Inc",
+      "ok": true
+    },
+    "56478": {
+      "holder": "BCUBE-AS Hyperoptic Ltd",
+      "ok": true
+    },
+    "60068": {
+      "holder": "CDN77 Datacamp Limited",
+      "ok": true
+    },
+    "60781": {
+      "holder": "LEASEWEB-NL-AMS-01 LeaseWeb Netherlands B.V.",
+      "ok": true
+    },
+    "62044": {
+      "holder": "ZSCALER-EMEA Zscaler Switzerland GmbH",
+      "ok": true
+    },
+    "62240": {
+      "holder": "Clouvider Clouvider Limited",
+      "ok": true
+    },
+    "63949": {
+      "holder": "AKAMAI-LINODE-AP - Akamai Connected Cloud",
+      "ok": true
+    },
+    "136787": {
+      "holder": "PACKETHUBSA-AS-AP - PacketHub S.A.",
+      "ok": true
+    },
+    "197141": {
+      "holder": "MULLVAD Mullvad VPN AB",
+      "ok": true
+    },
+    "206067": {
+      "holder": "H3GUK Hutchison 3G UK Limited",
+      "ok": true
+    },
+    "207137": {
+      "holder": "PACKETHUBSA PacketHub S.A.",
+      "ok": true
+    },
+    "208172": {
+      "holder": "PV-HOSTED Proton AG",
+      "ok": true
+    },
+    "209103": {
+      "holder": "ProtonVPN Proton AG",
+      "ok": true
+    },
+    "212238": {
+      "holder": "CDNEXT Datacamp Limited",
+      "ok": true
+    },
+    "216025": {
+      "holder": "MULLVAD-AS Mullvad VPN AB",
+      "ok": true
+    },
+    "396982": {
+      "holder": "GOOGLE-CLOUD-PLATFORM - Google LLC",
+      "ok": true
+    }
+  }
+}

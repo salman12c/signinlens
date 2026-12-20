@@ -121,6 +121,11 @@
           interactive and
           <strong data-testid="noninteractive-rows">{outcome.summary.nonInteractiveRows}</strong>
           non-interactive sign-ins for {outcome.summary.users} users in {outcome.summary.elapsedMs} ms.
+          <span data-testid="network-classes">
+            Networks: {Object.entries(outcome.summary.networkClasses)
+              .map(([k, v]) => `${k} ${v}`)
+              .join(', ')}
+          </span>
         {:else if outcome.status === 'cancelled'}
           Cancelled. Nothing was kept.
         {:else}

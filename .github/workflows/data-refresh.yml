@@ -1,0 +1,71 @@
+name: Data refresh
+
+# Weekly: re-verify curated data, rebuild every dataset from upstream, test with it, publish a
+# data-YYYY-MM-DD release and open a PR that moves data/datasets.lock.json to it. Nothing is
+# committed to main directly.
+on:
+  schedule:
+    - cron: '17 5 * * 1' # Mondays 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write # create the data release and push the PR branch
+  pull-requests: write
+
+concurrency:
+  group: data-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Re-verify curated ASNs (RIPEstat) and app IDs (Microsoft docs)
+        run: pnpm data:verify
+      - name: Rebuild datasets from upstream
+        run: pnpm data:build
+      - name: Test and build with the new data
+        run: pnpm test && pnpm build && pnpm check:size
+      - name: Summarise changes
+        id: diff
+        run: |
+          mkdir -p .cache
+          pnpm -s data:diff > .cache/diff.md
+          cat .cache/diff.md >> "$GITHUB_STEP_SUMMARY"
+          if grep -q "| updated |\|exits |\|datacenter +\|(new)" .cache/diff.md; then echo "changed=true" >> "$GITHUB_OUTPUT"; else echo "changed=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Publish release and open PR
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          pnpm data:publish
+          pnpm data:sources
+          pnpm exec prettier --write DATA_SOURCES.md data/datasets.lock.json data/curated/asn-verification.json
+          release=$(node -p "require('./data/datasets.lock.json').release")
+          branch="data/refresh-${release#data-}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add data/datasets.lock.json DATA_SOURCES.md data/curated/asn-verification.json
+          git commit -m "Data refresh: ${release}"
+          git push origin "$branch"
+          {
+            echo "Weekly dataset refresh: pins builds to release \`${release}\`."
+            echo
+            cat .cache/diff.md
+            echo
+            echo "This workflow already re-verified the curated ASNs and app IDs, ran the unit tests, built both editions and passed the size budget with the new data."
+            echo "PRs opened with the workflow token don't trigger CI on their own: re-run **CI** from the Actions tab (or push an empty commit) before merging."
+          } > .cache/pr.md
+          gh pr create --base main --head "$branch" --title "Data refresh: ${release}" --body-file .cache/pr.md

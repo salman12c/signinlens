@@ -1,0 +1,130 @@
+# Curated ASN classes (both editions). Each entry is checked against RIPEstat's registry data:
+# `expect` must appear in the registered holder name. Run `pnpm data:verify-asns` to re-check;
+# the weekly data workflow runs it too. Do not add an ASN without verifying it.
+#
+# Classes:
+#   vpn-provider             commercial VPN operators, and hosting networks dominated by VPN exits
+#   hosting                  VPS / dedicated hosting
+#   cloud                    hyperscale public cloud
+#   ztna-secure-web-gateway  corporate secure web gateways / zero-trust egress (Zscaler, Netskope…)
+#   privacy-relay            Apple iCloud Private Relay egress partners
+#   mobile                   mobile carriers (CGNAT: many users share an IP; geolocation is coarse)
+#   isp-residential          consumer broadband
+#   microsoft                Microsoft's own networks
+#
+# Classes from this file override the X4BNet lists (bundled dataset `asn-x4bnet`).
+- {
+    asn: 9009,
+    name: M247,
+    class: vpn-provider,
+    expect: M247,
+    note: Hosting network heavily used by commercial VPN services.,
+  }
+- {
+    asn: 60068,
+    name: Datacamp (CDN77),
+    class: vpn-provider,
+    expect: Datacamp,
+    note: Hosting network heavily used by commercial VPN services.,
+  }
+- {
+    asn: 212238,
+    name: Datacamp (CDNEXT),
+    class: vpn-provider,
+    expect: Datacamp,
+    note: Hosting network heavily used by commercial VPN services.,
+  }
+- { asn: 216025, name: Mullvad VPN, class: vpn-provider, expect: Mullvad }
+- { asn: 197141, name: Mullvad VPN, class: vpn-provider, expect: Mullvad }
+- { asn: 209103, name: Proton VPN, class: vpn-provider, expect: Proton }
+- { asn: 208172, name: Proton (hosted VPN), class: vpn-provider, expect: Proton }
+- {
+    asn: 207137,
+    name: PacketHub,
+    class: vpn-provider,
+    expect: PacketHub,
+    note: VPN infrastructure provider.,
+  }
+- {
+    asn: 136787,
+    name: PacketHub,
+    class: vpn-provider,
+    expect: PacketHub,
+    note: VPN infrastructure provider.,
+  }
+- { asn: 62240, name: Clouvider, class: hosting, expect: Clouvider }
+- { asn: 60781, name: Leaseweb, class: hosting, expect: LeaseWeb }
+- { asn: 28753, name: Leaseweb, class: hosting, expect: Leaseweb }
+- { asn: 16276, name: OVHcloud, class: hosting, expect: OVH }
+- { asn: 24940, name: Hetzner, class: hosting, expect: Hetzner }
+- { asn: 14061, name: DigitalOcean, class: hosting, expect: DigitalOcean }
+- {
+    asn: 20473,
+    name: Vultr,
+    class: hosting,
+    expect: Constant Company,
+    note: Vultr is operated by The Constant Company.,
+  }
+- {
+    asn: 63949,
+    name: Linode (Akamai Connected Cloud),
+    class: hosting,
+    expect: Akamai Connected Cloud,
+  }
+- { asn: 51167, name: Contabo, class: hosting, expect: Contabo }
+- { asn: 12876, name: Scaleway, class: hosting, expect: Scaleway }
+- { asn: 8560, name: IONOS, class: hosting, expect: IONOS }
+- { asn: 16509, name: Amazon (AWS), class: cloud, expect: Amazon }
+- { asn: 14618, name: Amazon (AWS), class: cloud, expect: Amazon }
+- { asn: 396982, name: Google Cloud, class: cloud, expect: Google }
+- { asn: 15169, name: Google, class: cloud, expect: Google }
+- { asn: 19527, name: Google, class: cloud, expect: Google }
+- { asn: 31898, name: Oracle Cloud, class: cloud, expect: Oracle }
+- { asn: 45102, name: Alibaba Cloud, class: cloud, expect: Alibaba }
+- { asn: 8075, name: Microsoft, class: microsoft, expect: Microsoft }
+- { asn: 8068, name: Microsoft, class: microsoft, expect: Microsoft }
+- { asn: 12076, name: Microsoft, class: microsoft, expect: Microsoft }
+- { asn: 22616, name: Zscaler, class: ztna-secure-web-gateway, expect: ZSCALER }
+- { asn: 62044, name: Zscaler, class: ztna-secure-web-gateway, expect: Zscaler }
+- { asn: 53813, name: Zscaler, class: ztna-secure-web-gateway, expect: ZSCALER }
+- { asn: 55256, name: Netskope, class: ztna-secure-web-gateway, expect: Netskope }
+- {
+    asn: 54538,
+    name: Palo Alto Networks,
+    class: ztna-secure-web-gateway,
+    expect: PALO ALTO,
+    note: Includes Prisma Access egress.,
+  }
+- {
+    asn: 13335,
+    name: Cloudflare,
+    class: ztna-secure-web-gateway,
+    expect: Cloudflare,
+    note: Cloudflare WARP / Zero Trust egress; also an iCloud Private Relay partner and a CDN.,
+  }
+- {
+    asn: 36183,
+    name: Akamai (Private Relay),
+    class: privacy-relay,
+    expect: Akamai,
+    note: Akamai network used for Apple iCloud Private Relay egress.,
+  }
+- {
+    asn: 54113,
+    name: Fastly,
+    class: privacy-relay,
+    expect: Fastly,
+    note: CDN; user sign-ins from Fastly are typically Apple iCloud Private Relay egress.,
+  }
+- { asn: 25135, name: Vodafone UK, class: mobile, expect: Vodafone }
+- { asn: 12576, name: EE, class: mobile, expect: EE Limited }
+- { asn: 206067, name: Three UK, class: mobile, expect: Hutchison 3G UK }
+- { asn: 35228, name: O2 UK (Telefonica UK), class: mobile, expect: Telefonica UK }
+- { asn: 2856, name: BT, class: isp-residential, expect: British Telecommunications }
+- { asn: 5607, name: Sky Broadband, class: isp-residential, expect: Sky UK }
+- { asn: 5089, name: Virgin Media, class: isp-residential, expect: Virgin Media }
+- { asn: 13285, name: TalkTalk (Opal Telecom), class: isp-residential, expect: OPALTELECOM }
+- { asn: 6871, name: Plusnet, class: isp-residential, expect: Plusnet }
+- { asn: 56478, name: Hyperoptic, class: isp-residential, expect: Hyperoptic }
+- { asn: 3758, name: SingNet, class: isp-residential, expect: SingNet }
+- { asn: 7473, name: Singtel, class: isp-residential, expect: Singapore Telecommunications }

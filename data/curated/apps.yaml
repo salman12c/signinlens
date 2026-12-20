@@ -1,0 +1,186 @@
+# First-party Microsoft application and resource IDs, so app IDs read as names (both editions).
+# Every ID must appear in a Microsoft-authored source; `pnpm data:verify-apps` checks:
+#   known-guids  MicrosoftDocs/entra-docs .docutune/dictionaries/known-guids.json
+#   mfa          MicrosoftDocs/entra-docs docs/identity/authentication/concept-mandatory-multifactor-authentication.md
+#   first-party  MicrosoftDocs/SupportArticles-docs …/verify-first-party-apps-sign-in.md
+#
+# sensitive: true marks admin and scripting tools that attackers favour once they hold a token.
+# Used by SIL-004 (single factor), SIL-006 (CA not applied) and SIL-015 (guest access).
+- {
+    id: c44b4083-3bb0-49c1-b47d-974e53cbdf3c,
+    name: Azure portal,
+    category: admin-portal,
+    sensitive: true,
+    source: mfa,
+    note: Also used by the Entra and Intune admin centers.,
+  }
+- {
+    id: 04b07795-8ddb-461a-bbee-02f9e1bf7b46,
+    name: Azure CLI,
+    category: admin-tool,
+    sensitive: true,
+    source: mfa,
+  }
+- {
+    id: 1950a258-227b-4e31-a9cf-717495945fc2,
+    name: Azure PowerShell,
+    category: admin-tool,
+    sensitive: true,
+    source: mfa,
+  }
+- {
+    id: 0c1307d4-29d6-4389-a11c-5cbe7f65d7fa,
+    name: Azure mobile app,
+    category: admin-tool,
+    sensitive: true,
+    source: mfa,
+  }
+- {
+    id: 14d82eec-204b-4c2f-b7e8-296a70dab67e,
+    name: Microsoft Graph Command Line Tools,
+    category: admin-tool,
+    sensitive: true,
+    source: first-party,
+  }
+- {
+    id: de8bc8b5-d9f9-48b1-a8ad-b748da725064,
+    name: Graph Explorer,
+    category: admin-tool,
+    sensitive: true,
+    source: first-party,
+  }
+- {
+    id: 497effe9-df71-4043-a8bb-14cf78c4b63b,
+    name: Exchange admin center,
+    category: admin-portal,
+    sensitive: true,
+    source: known-guids,
+  }
+- {
+    id: fb78d390-0c51-40cd-8e17-fdbfab77341b,
+    name: Exchange Online PowerShell (REST),
+    category: admin-tool,
+    sensitive: true,
+    source: known-guids,
+  }
+- {
+    id: 797f4846-ba00-4fd7-ba43-dac1f8f63013,
+    name: Azure Resource Manager,
+    category: resource,
+    sensitive: true,
+    source: known-guids,
+  }
+- {
+    id: 0000000a-0000-0000-c000-000000000000,
+    name: Microsoft Intune (device management),
+    category: resource,
+    sensitive: true,
+    source: known-guids,
+  }
+- {
+    id: 4765445b-32c6-49b0-83e6-1d93765276ca,
+    name: OfficeHome (Microsoft 365 web),
+    category: office,
+    sensitive: false,
+    source: known-guids,
+  }
+- {
+    id: 00000006-0000-0ff1-ce00-000000000000,
+    name: Microsoft 365 portal,
+    category: office,
+    sensitive: false,
+    source: known-guids,
+  }
+- {
+    id: 89bee1f7-5e6e-4d8a-9f3d-ecd601259da7,
+    name: Office 365 Shell (WCSS client),
+    category: office,
+    sensitive: false,
+    source: known-guids,
+  }
+- {
+    id: d3590ed6-52b3-4102-aeff-aad2292ab01c,
+    name: Microsoft Office (desktop and mobile apps),
+    category: office,
+    sensitive: false,
+    source: known-guids,
+    note: Public client often seen in device code phishing.,
+  }
+- {
+    id: 1fec8e78-bce4-4aaf-ab1b-5451cc387264,
+    name: Microsoft Teams (desktop and mobile),
+    category: office,
+    sensitive: false,
+    source: known-guids,
+  }
+- {
+    id: 5e3ce6c0-2b1f-4285-8d4b-75ee78787346,
+    name: Microsoft Teams (web),
+    category: office,
+    sensitive: false,
+    source: known-guids,
+  }
+- {
+    id: 27922004-5251-4030-b22d-91ecd9a37ea4,
+    name: Outlook mobile,
+    category: office,
+    sensitive: false,
+    source: known-guids,
+  }
+- {
+    id: ab9b8c07-8f02-4f72-87fa-80105867a763,
+    name: OneDrive sync client,
+    category: office,
+    sensitive: false,
+    source: known-guids,
+  }
+- {
+    id: 26a7ee05-5602-4d76-a7ba-eae8b7b67941,
+    name: Windows Search,
+    category: office,
+    sensitive: false,
+    source: known-guids,
+  }
+- {
+    id: 29d9ed98-a469-4536-ade2-f981bc1d605e,
+    name: Microsoft Authentication Broker,
+    category: broker,
+    sensitive: false,
+    source: known-guids,
+    note: Used for device registration; abused to obtain primary refresh tokens.,
+  }
+- {
+    id: 0000000c-0000-0000-c000-000000000000,
+    name: Microsoft App Access Panel (My Apps),
+    category: portal,
+    sensitive: false,
+    source: known-guids,
+  }
+- {
+    id: 00000002-0000-0ff1-ce00-000000000000,
+    name: Exchange Online,
+    category: resource,
+    sensitive: false,
+    source: known-guids,
+  }
+- {
+    id: 00000003-0000-0ff1-ce00-000000000000,
+    name: SharePoint Online,
+    category: resource,
+    sensitive: false,
+    source: known-guids,
+  }
+- {
+    id: 00000003-0000-0000-c000-000000000000,
+    name: Microsoft Graph,
+    category: resource,
+    sensitive: false,
+    source: known-guids,
+  }
+- {
+    id: 00000007-0000-0000-c000-000000000000,
+    name: Dynamics CRM Online,
+    category: resource,
+    sensitive: false,
+    source: known-guids,
+  }
