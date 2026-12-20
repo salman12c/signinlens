@@ -13,6 +13,12 @@ test('ships a strict CSP meta tag', async ({ page, openApp }) => {
   expect(csp).not.toMatch(/script-src[^;]*'unsafe-(inline|eval)'/);
 });
 
+test('shows the limits notice in the footer', async ({ page, openApp }) => {
+  await openApp();
+  await expect(page.getByTestId('limits-notice')).toContainText('not proof');
+  await expect(page.getByTestId('limits-notice')).toContainText('without warranty');
+});
+
 test('has an inline tab icon, so the browser never fetches /favicon.ico', async ({
   page,
   openApp,

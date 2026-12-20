@@ -1797,4 +1797,6 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 
 ---
 
+SignInLens describes patterns in the exported logs. It doesn't prove a compromise or rule one out: no findings doesn't mean nothing happened. Provided as is, without warranty.
+
 Not affiliated with or endorsed by Microsoft.

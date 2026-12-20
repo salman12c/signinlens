@@ -3,6 +3,7 @@
  * its score breakdown, evidence, KQL and references. Values from the export are escaped so a
  * crafted user agent or name can't inject links, HTML or table breaks into the report.
  */
+import { LIMITS_NOTICE } from './notice.ts';
 import type { DisabledRule, Finding } from '../rules/types.ts';
 import { SEVERITIES, SEVERITY_BASE, type Severity } from '../rules/scoring.ts';
 import { kqlFor } from './kql.ts';
@@ -148,6 +149,8 @@ export function markdownReport(input: ReportInput): string {
     '- Whether the person behind a sign-in was the account owner. Findings describe patterns that are *consistent with* an attack, not proof of one.',
     '',
     '---',
+    '',
+    LIMITS_NOTICE,
     '',
     'Not affiliated with or endorsed by Microsoft.',
     '',

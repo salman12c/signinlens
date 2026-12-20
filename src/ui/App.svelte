@@ -6,6 +6,7 @@
    */
   import { onMount } from 'svelte';
   import { BUILD_INFO, EDITION } from '../edition';
+  import { LIMITS_NOTICE_SHORT } from '../core/report/notice';
   import { AnalysisClient, type LoadOutcome } from '../worker/client';
   import type { CoverageReport, Slot } from '../core/schema/coverage';
   import type { Progress } from '../core/pipeline';
@@ -481,6 +482,7 @@
 
   <footer class="status small muted">
     <span>Runs entirely in this tab. Nothing is uploaded or stored.</span>
+    <span data-testid="limits-notice">{LIMITS_NOTICE_SHORT}</span>
     <span>Not affiliated with or endorsed by Microsoft.</span>
     <span class="spacer"></span>
     <span>worker <span data-testid="worker-status">{workerStatus}</span></span>
