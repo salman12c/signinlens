@@ -1,3 +1,35 @@
-/** Messages between the UI thread and the analysis worker. Extended in phase 4. */
-export type WorkerRequest = { type: 'ping' };
-export type WorkerResponse = { type: 'pong'; edition: 'full' | 'lite' };
+/** Messages between the UI thread and the analysis worker. */
+import type { CoverageReport, Slot } from '../core/schema/coverage.ts';
+import type { FileStats, Progress } from '../core/pipeline.ts';
+
+export interface LoadFile {
+  name: string;
+  slot: Slot;
+  /** File objects are structured-cloned by reference; their bytes are not copied. */
+  file: Blob;
+}
+
+export interface LoadSummary {
+  files: FileStats[];
+  interactiveRows: number;
+  nonInteractiveRows: number;
+  authDetailRequests: number;
+  users: number;
+  /** Earliest and latest timestamps across loaded sign-ins (ms since epoch). */
+  first: number | null;
+  last: number | null;
+  elapsedMs: number;
+}
+
+export type WorkerRequest =
+  | { type: 'ping' }
+  | { type: 'load'; jobId: number; files: LoadFile[] }
+  | { type: 'cancel'; jobId: number };
+
+export type WorkerResponse =
+  | { type: 'pong'; edition: 'full' | 'lite' }
+  | { type: 'coverage'; jobId: number; coverage: CoverageReport }
+  | { type: 'progress'; jobId: number; progress: Progress }
+  | { type: 'done'; jobId: number; summary: LoadSummary }
+  | { type: 'cancelled'; jobId: number }
+  | { type: 'error'; jobId: number; message: string };

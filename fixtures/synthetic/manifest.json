@@ -1,0 +1,309 @@
+{
+  "generator": "scripts/generate-fixtures.ts",
+  "seed": 20261102,
+  "note": "Synthetic data. Documentation IP ranges, .example domains, fictional people.",
+  "files": {
+    "interactive.csv": "6f3b2aa860b681ebb510b7c9a5e609e691f1e8fd1b3fd066639183a744096717",
+    "noninteractive.csv": "4e83e9ec4c21e6c35a28d116ea95c1fe3b9d4ce5d1afe76152bf443b61775bc8",
+    "interactive-authdetails.csv": "207afe5510753ff4ab4900542d34da85f0e727ea3ea288b9ce459aa4e5ce2218",
+    "noninteractive-authdetails.csv": "7a41c2f14a836a054aa77008c56c0e38e58815c8597a45afcaa55dba00ec74bd",
+    "allowlist.txt": "be73dccbbfb52ee66547fe9068369f971674dd3774cb20a7edd6f6ef62c800d2"
+  },
+  "counts": {
+    "interactive": 334,
+    "noninteractive": 396,
+    "interactiveAuthDetails": 362,
+    "noninteractiveAuthDetails": 396
+  },
+  "networks": {
+    "bt": {
+      "asn": 2856,
+      "holder": "BT-UK-AS British Telecommunications Limited",
+      "location": "London, Greater London, GB"
+    },
+    "sky": {
+      "asn": 5607,
+      "holder": "BSKYB-BROADBAND-AS Sky UK Limited",
+      "location": "London, Greater London, GB"
+    },
+    "skyManchester": {
+      "asn": 5607,
+      "holder": "BSKYB-BROADBAND-AS Sky UK Limited",
+      "location": "Manchester, England, GB"
+    },
+    "virgin": {
+      "asn": 5089,
+      "holder": "NTL Virgin Media Limited",
+      "location": "London, Greater London, GB"
+    },
+    "vodafone": {
+      "asn": 25135,
+      "holder": "vodafone_uk_asn Vodafone Limited",
+      "location": "London, Greater London, GB"
+    },
+    "o2": {
+      "asn": 35228,
+      "holder": "O2BROADBAND Telefonica UK Limited",
+      "location": "Leeds, England, GB"
+    },
+    "zscaler": {
+      "asn": 62044,
+      "holder": "ZSCALER-EMEA Zscaler Switzerland GmbH",
+      "location": "London, Greater London, GB"
+    },
+    "zscalerAms": {
+      "asn": 62044,
+      "holder": "ZSCALER-EMEA Zscaler Switzerland GmbH",
+      "location": "Amsterdam, North Holland, NL"
+    },
+    "privateRelay": {
+      "asn": 36183,
+      "holder": "AKAMAI-AS - Akamai Technologies, Inc.",
+      "location": "London, Greater London, GB"
+    },
+    "m247": {
+      "asn": 9009,
+      "holder": "M247 M247 Europe SRL",
+      "location": "Amsterdam, North Holland, NL"
+    },
+    "digitalOcean": {
+      "asn": 14061,
+      "holder": "DIGITALOCEAN-ASN - DigitalOcean, LLC",
+      "location": "Frankfurt am Main, Hesse, DE"
+    },
+    "datacamp": {
+      "asn": 60068,
+      "holder": "CDN77 Datacamp Limited",
+      "location": "Prague, Prague, CZ"
+    },
+    "ovh": {
+      "asn": 16276,
+      "holder": "OVH OVH SAS",
+      "location": "Paris, Ile-de-France, FR"
+    },
+    "hetzner": {
+      "asn": 24940,
+      "holder": "HETZNER-AS Hetzner Online GmbH",
+      "location": "Nuremberg, Bavaria, DE"
+    },
+    "singnet": {
+      "asn": 3758,
+      "holder": "SINGNET - SingNet",
+      "location": "Singapore, Singapore, SG"
+    }
+  },
+  "scenarios": {
+    "baseline": {
+      "title": "Benign baseline: UK residential and mobile networks, managed compliant devices",
+      "users": [
+        "sarah.mitchell@demo-corp.example",
+        "james.okoro@demo-corp.example",
+        "emily.carter@demo-corp.example",
+        "raj.patel@demo-corp.example",
+        "laura.bennett@demo-corp.example",
+        "mohammed.aziz@demo-corp.example",
+        "sophie.turner@demo-corp.example",
+        "hannah.clarke@demo-corp.example",
+        "priya.shah@demo-corp.example",
+        "tom.becker@demo-corp.example",
+        "olivia.hart@demo-corp.example",
+        "gareth.lloyd@demo-corp.example",
+        "j.smith@demo-corp.example"
+      ],
+      "ips": [],
+      "sessions": [],
+      "notes": "Should produce no medium or high findings."
+    },
+    "tokenReplay": {
+      "title": "Token replay: session from BT London reused from M247 Amsterdam",
+      "users": [
+        "priya.shah@demo-corp.example"
+      ],
+      "ips": [
+        "2001:db8:100::1f",
+        "198.51.100.77"
+      ],
+      "sessions": [
+        "c768b3dc-1c74-4496-b80c-8cf7d172ef88"
+      ],
+      "notes": "SIL-016, SIL-017, SIL-018 expected (non-interactive)."
+    },
+    "deviceCode": {
+      "title": "Device code phishing: unmanaged device on DigitalOcean",
+      "users": [
+        "tom.becker@demo-corp.example"
+      ],
+      "ips": [
+        "203.0.113.140"
+      ],
+      "sessions": [
+        "a06c25d9-07b2-4100-bd36-307da956ba8e"
+      ],
+      "notes": "SIL-003 (escalated: unmanaged + hosting), SIL-007, SIL-019."
+    },
+    "passwordSpray": {
+      "title": "Password spray: 214 failures (50126) against 60 users from Datacamp, then j.smith succeeds",
+      "users": [
+        "alice.brown@demo-corp.example",
+        "ben.brown@demo-corp.example",
+        "cara.brown@demo-corp.example",
+        "dev.brown@demo-corp.example",
+        "ella.brown@demo-corp.example",
+        "finn.brown@demo-corp.example",
+        "grace.brown@demo-corp.example",
+        "harry.brown@demo-corp.example",
+        "isla.brown@demo-corp.example",
+        "jack.brown@demo-corp.example",
+        "kira.brown@demo-corp.example",
+        "leo.brown@demo-corp.example",
+        "alice.evans@demo-corp.example",
+        "ben.evans@demo-corp.example",
+        "cara.evans@demo-corp.example",
+        "dev.evans@demo-corp.example",
+        "ella.evans@demo-corp.example",
+        "finn.evans@demo-corp.example",
+        "grace.evans@demo-corp.example",
+        "harry.evans@demo-corp.example",
+        "isla.evans@demo-corp.example",
+        "jack.evans@demo-corp.example",
+        "kira.evans@demo-corp.example",
+        "leo.evans@demo-corp.example",
+        "alice.green@demo-corp.example",
+        "ben.green@demo-corp.example",
+        "cara.green@demo-corp.example",
+        "dev.green@demo-corp.example",
+        "ella.green@demo-corp.example",
+        "finn.green@demo-corp.example",
+        "grace.green@demo-corp.example",
+        "harry.green@demo-corp.example",
+        "isla.green@demo-corp.example",
+        "jack.green@demo-corp.example",
+        "kira.green@demo-corp.example",
+        "leo.green@demo-corp.example",
+        "alice.hughes@demo-corp.example",
+        "ben.hughes@demo-corp.example",
+        "cara.hughes@demo-corp.example",
+        "dev.hughes@demo-corp.example",
+        "ella.hughes@demo-corp.example",
+        "finn.hughes@demo-corp.example",
+        "grace.hughes@demo-corp.example",
+        "harry.hughes@demo-corp.example",
+        "sarah.mitchell@demo-corp.example",
+        "james.okoro@demo-corp.example",
+        "emily.carter@demo-corp.example",
+        "raj.patel@demo-corp.example",
+        "laura.bennett@demo-corp.example",
+        "mohammed.aziz@demo-corp.example",
+        "sophie.turner@demo-corp.example",
+        "daniel.okafor@demo-corp.example",
+        "hannah.clarke@demo-corp.example",
+        "priya.shah@demo-corp.example",
+        "tom.becker@demo-corp.example",
+        "olivia.hart@demo-corp.example",
+        "gareth.lloyd@demo-corp.example",
+        "ben.ward@demo-corp.example",
+        "chloe.adams@demo-corp.example",
+        "j.smith@demo-corp.example"
+      ],
+      "ips": [
+        "203.0.113.50"
+      ],
+      "sessions": [
+        "891c0d8d-c693-4a29-a4f1-1f50764c512e"
+      ],
+      "notes": "SIL-009, SIL-004 (single factor to Azure CLI), SIL-012, SIL-007, SIL-013."
+    },
+    "mfaFatigue": {
+      "title": "MFA fatigue: 8 MFA denials or timeouts (500121), then an approval, from OVH Paris",
+      "users": [
+        "olivia.hart@demo-corp.example"
+      ],
+      "ips": [
+        "198.51.100.120"
+      ],
+      "sessions": [
+        "72726875-8358-4215-94ae-ee63ab93c4ff"
+      ],
+      "notes": "SIL-010, SIL-007, SIL-013."
+    },
+    "legacyAuth": {
+      "title": "Legacy authentication: IMAP4 via BAV2ROPC from Hetzner",
+      "users": [
+        "gareth.lloyd@demo-corp.example"
+      ],
+      "ips": [
+        "203.0.113.200"
+      ],
+      "sessions": [],
+      "notes": "SIL-002, SIL-004, SIL-012, SIL-007."
+    },
+    "impossibleTravel": {
+      "title": "Impossible travel: London (Virgin Media) then Singapore (SingNet) 95 minutes later",
+      "users": [
+        "hannah.clarke@demo-corp.example"
+      ],
+      "ips": [
+        "192.0.2.25",
+        "2001:db8:400::1"
+      ],
+      "sessions": [
+        "611f3afa-3984-4c04-8d0a-085e64d91a27",
+        "dd4c0bef-adde-4517-a75a-a95d6e5de2ee"
+      ],
+      "notes": "SIL-008, SIL-013."
+    },
+    "zscaler": {
+      "title": "Corporate Zscaler egress (London and Amsterdam nodes)",
+      "users": [
+        "ben.ward@demo-corp.example",
+        "chloe.adams@demo-corp.example"
+      ],
+      "ips": [
+        "192.0.2.200",
+        "192.0.2.201",
+        "192.0.2.202",
+        "192.0.2.203",
+        "192.0.2.204",
+        "192.0.2.205",
+        "192.0.2.206",
+        "192.0.2.207",
+        "192.0.2.210",
+        "192.0.2.211",
+        "192.0.2.212",
+        "192.0.2.213"
+      ],
+      "sessions": [],
+      "notes": "With allowlist.txt loaded, nothing above low. ZTNA egress is ignored by impossible travel."
+    },
+    "privateRelay": {
+      "title": "Apple iCloud Private Relay user on a personal iPhone",
+      "users": [
+        "daniel.okafor@demo-corp.example"
+      ],
+      "ips": [
+        "2001:db8:500::1",
+        "2001:db8:500::2",
+        "2001:db8:500::3",
+        "2001:db8:500::4",
+        "2001:db8:500::5",
+        "2001:db8:500::6",
+        "2001:db8:500::7",
+        "2001:db8:500::8",
+        "2001:db8:500::9",
+        "2001:db8:500::a",
+        "2001:db8:500::b",
+        "2001:db8:500::c",
+        "2001:db8:500::d",
+        "2001:db8:500::e",
+        "2001:db8:500::f",
+        "2001:db8:500::10",
+        "2001:db8:500::11",
+        "2001:db8:500::12",
+        "2001:db8:500::13",
+        "2001:db8:500::14"
+      ],
+      "sessions": [],
+      "notes": "Low severity at most (privacy relay, consistent behaviour)."
+    }
+  }
+}

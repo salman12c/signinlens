@@ -30,6 +30,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Fixture guard (no real sign-in data)
         run: pnpm check:fixtures
+      - name: Synthetic fixtures are exactly the generator's output
+        run: pnpm fixtures:check
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test

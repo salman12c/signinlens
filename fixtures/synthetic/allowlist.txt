@@ -1,0 +1,4 @@
+# Synthetic demo allowlist: Demo Corp egress through Zscaler.
+# One entry per line: ASN (AS62044), CIDR or IP.
+AS62044
+192.0.2.192/27

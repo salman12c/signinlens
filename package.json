@@ -22,7 +22,10 @@
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "check:fixtures": "node scripts/check-fixtures.mjs",
     "check:size": "node scripts/check-size.mjs",
-    "prepare": "simple-git-hooks"
+    "prepare": "simple-git-hooks",
+    "fixtures": "tsx scripts/generate-fixtures.ts",
+    "fixtures:check": "tsx scripts/generate-fixtures.ts && git diff --exit-code -- fixtures/synthetic",
+    "stress": "tsx scripts/generate-fixtures.ts --stress 500000 && vitest run --config vitest.stress.config.ts"
   },
   "simple-git-hooks": {
     "pre-commit": "node scripts/check-fixtures.mjs --staged"

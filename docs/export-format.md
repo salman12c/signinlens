@@ -61,6 +61,17 @@ accepts them, and tests use them, but they should be confirmed as real exports t
 | User agent, Sign-in identifier                | Often **blank on non-interactive** rows (observed)                                                                                 |
 | AuthDetails Authentication method             | `Previously satisfied` (observed) means MFA was satisfied by a claim already in the token                                          |
 
+## Values used in synthetic data but not yet seen in a real export
+
+The fixture generator uses these strings from Microsoft's documentation of the same fields.
+Replace any that turn out to differ once a real export shows them:
+
+- Client app: `Mobile Apps and Desktop clients`, `IMAP4`
+- Join Type: `Microsoft Entra joined`
+- Multifactor authentication result: `MFA successfully completed`, `MFA requirement satisfied by claim in the token`, `MFA denied; user declined the authentication`, `MFA denied; user did not respond to mobile app notification`
+- Failure reasons for 50126 and 500121, and AuthDetails result details for password steps
+- Authentication Protocol `deviceCode` / `ropc`, Original transfer method `deviceCodeFlow`
+
 ## Adding a column alias
 
 When Microsoft renames a column:

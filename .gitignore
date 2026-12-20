@@ -17,3 +17,4 @@ playwright-report/
 !fixtures/headers/*.csv
 !fixtures/shapes/*.csv
 !fixtures/synthetic/*.csv
+.cache/

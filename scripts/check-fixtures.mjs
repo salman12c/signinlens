@@ -12,6 +12,7 @@
  *      shapes/*.csv           header + at most one row of fabricated "shape" values
  *      synthetic/*.csv        must match a SHA-256 in synthetic/manifest.json, which only
  *                             scripts/generate-fixtures.ts writes (CI also regenerates and diffs)
+ *      synthetic/*.txt          same rule as synthetic CSVs (the demo allowlist)
  *      synthetic/manifest.json, golden/*.json, README.md, .gitkeep
  * Hooks can be skipped with --no-verify, so CI runs this too.
  */
@@ -89,7 +90,7 @@ for (const file of files) {
       errors.push(
         `${file}: shape files may hold the header plus one fabricated row, found ${n} records`,
       );
-  } else if (/^synthetic\/[^/]+\.csv$/.test(rest)) {
+  } else if (/^synthetic\/[^/]+\.(csv|txt)$/.test(rest)) {
     manifest ??= syntheticManifest() ?? { files: {} };
     const hash = createHash('sha256').update(read(file)).digest('hex');
     const name = rest.slice('synthetic/'.length);

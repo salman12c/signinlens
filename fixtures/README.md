@@ -11,3 +11,26 @@ Only these may live here (enforced by `scripts/check-fixtures.mjs`, in the pre-c
 - `golden/*.json`: expected findings per synthetic scenario.
 
 **Never commit real sign-in data.**
+
+## Synthetic scenarios
+
+`pnpm fixtures` regenerates everything in `synthetic/` from seed `20261102`. Ground truth
+(users, IPs and sessions per scenario) is in `synthetic/manifest.json`. The week covered is
+Monday 2 to Friday 6 November 2026 (UTC).
+
+| # | Scenario | Who | Network (ASN) |
+| - | -------- | --- | ------------- |
+| 1 | Benign baseline: managed, compliant devices; MFA on Monday, then by claim | 13 office users | BT 2856, Sky 5607, Virgin Media 5089; Vodafone 25135 / O2 35228 on mobile |
+| 2 | Token replay: interactive sign-in from BT London, then the same session used non-interactively from Amsterdam | Priya Shah | BT 2856 → M247 9009 |
+| 3 | Device code phishing on an unmanaged device | Tom Becker | DigitalOcean 14061 |
+| 4 | Password spray: 214 × 50126 across 60 users in 40 minutes, then j.smith succeeds at 03:12 | 60 accounts | Datacamp 60068 |
+| 5 | MFA fatigue: 8 denials/timeouts (500121), then an approval | Olivia Hart | OVH 16276 |
+| 6 | Legacy authentication: IMAP4 with the BAV2ROPC user agent | Gareth Lloyd | Hetzner 24940 |
+| 7 | Impossible travel: London, then Singapore 95 minutes later | Hannah Clarke | Virgin Media 5089 → SingNet 3758 |
+| 8 | Corporate Zscaler egress (London and Amsterdam nodes); `synthetic/allowlist.txt` should keep it below high | Ben Ward, Chloe Adams | Zscaler 62044 |
+| 9 | Apple iCloud Private Relay on a personal iPhone: low severity at most | Daniel Okafor | Akamai 36183 |
+
+Every ASN was checked against RIPEstat on 2026-12-20. Holder names are recorded in the manifest.
+
+`pnpm fixtures --stress N` writes an N-row non-interactive file to `.cache/stress/` (git-ignored)
+for performance tests.
