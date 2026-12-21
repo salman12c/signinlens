@@ -5,16 +5,16 @@
 SignInLens bundles a few public datasets at **build time**. The app never downloads anything:
 its Content-Security-Policy (`connect-src 'none'`) makes that impossible. Each build pins the exact
 dataset files below by SHA-256; they are published as the GitHub release
-[`data-2026-12-20`](https://github.com/salman12c/signinlens/releases/tag/data-2026-12-20) and checked by `pnpm data:pull`.
+[`data-2026-12-21`](https://github.com/salman12c/signinlens/releases/tag/data-2026-12-21) and checked by `pnpm data:pull`.
 The in-app **Verify this build** page shows the same list.
 
-## Bundled datasets (release `data-2026-12-20`)
+## Bundled datasets (release `data-2026-12-21`)
 
 ### IPtoASN AS names (`asn-names`)
 
 - **Editions:** full
 - **Source:** https://iptoasn.com/data/ip2asn-combined.tsv.gz
-- **Retrieved:** 2026-12-20
+- **Retrieved:** 2026-12-21
 - **Licence:** [PDDL 1.0 (public domain)](https://opendatacommons.org/licenses/pddl/1.0/)
 - **Attribution:** IP to ASN data from iptoasn.com, Public Domain Dedication and License (PDDL) 1.0.
 - **Contents:** 86,901 asns
@@ -23,9 +23,9 @@ The in-app **Verify this build** page shows the same list.
 ### X4BNet curated VPN and datacenter ASN lists (`asn-x4bnet`)
 
 - **Editions:** full, lite
-- **Source:** https://github.com/X4BNet/lists_vpn/tree/3be9cf7d34230bb70da7fd778df8292017359791/input
-- **Upstream revision:** 3be9cf7d34230bb70da7fd778df8292017359791 (2026-12-18)
-- **Retrieved:** 2026-12-20
+- **Source:** https://github.com/X4BNet/lists_vpn/tree/97537d20811cc360e3c06a4c0852b7954cb21194/input
+- **Upstream revision:** 97537d20811cc360e3c06a4c0852b7954cb21194 (2026-12-20)
+- **Retrieved:** 2026-12-21
 - **Licence:** [MIT](https://github.com/X4BNet/lists_vpn#license)
 - **Attribution:** VPN and datacenter ASN lists from X4BNet/lists_vpn curated inputs (MIT). Generated IP lists are not used.
 - **Contents:** 27 vpnAsns, 945 datacenterAsns
@@ -36,7 +36,7 @@ The in-app **Verify this build** page shows the same list.
 - **Editions:** full, lite
 - **Source:** https://github.com/MicrosoftDocs/entra-docs/blob/448ee6e951776c77c5e6b8467687334ab5733398/docs/identity-platform/reference-error-codes.md
 - **Upstream revision:** 448ee6e951776c77c5e6b8467687334ab5733398 (2026-12-05)
-- **Retrieved:** 2026-12-20
+- **Retrieved:** 2026-12-21
 - **Licence:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - **Attribution:** Error descriptions © Microsoft Corporation, from the Microsoft Entra documentation (MicrosoftDocs/entra-docs), CC BY 4.0. Text is reproduced with markdown removed; plain-English summaries are SignInLens additions.
 - **Contents:** 351 codes
@@ -47,17 +47,17 @@ The in-app **Verify this build** page shows the same list.
 
 - **Editions:** full, lite
 - **Source:** https://download.geonames.org/export/dump/cities15000.zip
-- **Retrieved:** 2026-12-20
+- **Retrieved:** 2026-12-21
 - **Licence:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - **Attribution:** Contains data from GeoNames (geonames.org), CC BY 4.0. Trimmed to names, regions and rounded coordinates.
-- **Contents:** 34,298 cities, 244 countries
-- **SHA-256:** `2991efc494374568dd007682bd31b4b543d84434604b38e970d6912c9500ef29`
+- **Contents:** 34,301 cities, 244 countries
+- **SHA-256:** `ea30ef40de5de8f7ca43e40c9f4ac37b1a426e39bb657111bdb46df54e49db11`
 
 ### IPtoASN IP-to-ASN ranges (`ipasn`)
 
 - **Editions:** full
 - **Source:** https://iptoasn.com/data/ip2asn-combined.tsv.gz
-- **Retrieved:** 2026-12-20
+- **Retrieved:** 2026-12-21
 - **Licence:** [PDDL 1.0 (public domain)](https://opendatacommons.org/licenses/pddl/1.0/)
 - **Attribution:** IP to ASN data from iptoasn.com, Public Domain Dedication and License (PDDL) 1.0.
 - **Contents:** 486,598 ipv4Ranges, 153,272 ipv6Ranges
@@ -67,12 +67,12 @@ The in-app **Verify this build** page shows the same list.
 
 - **Editions:** full
 - **Source:** https://collector.torproject.org/recent/exit-lists/
-- **Upstream revision:** 2026-12-16T07:33:00Z to 2026-12-20T02:10:00Z
-- **Retrieved:** 2026-12-20 (fast-staling: findings state the list date)
+- **Upstream revision:** 2026-12-17T11:10:00Z to 2026-12-21T12:10:00Z
+- **Retrieved:** 2026-12-21 (fast-staling: findings state the list date)
 - **Licence:** [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 - **Attribution:** Tor exit lists from Tor Metrics (The Tor Project), CC0.
-- **Contents:** 1,396 exits
-- **SHA-256:** `137c962394418b31ffd8c1d46b317639afe0137c24371161f19eb0aa38455cae`
+- **Contents:** 1,365 exits
+- **SHA-256:** `93f550d8669e35e0b8e6de2ac508b9acd58315cc063e27574de49f688caab779`
 
 ## Curated files (in this repository, MIT)
 

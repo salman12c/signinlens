@@ -1,14 +1,14 @@
 {
   "repo": "salman12c/signinlens",
-  "release": "data-2026-12-20",
-  "created": "2026-12-20",
+  "release": "data-2026-12-21",
+  "created": "2026-12-21",
   "datasets": [
     {
       "source": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
       "licence": "PDDL 1.0 (public domain)",
       "licenceUrl": "https://opendatacommons.org/licenses/pddl/1.0/",
       "attribution": "IP to ASN data from iptoasn.com, Public Domain Dedication and License (PDDL) 1.0.",
-      "retrieved": "2026-12-20",
+      "retrieved": "2026-12-21",
       "editions": ["full"],
       "id": "asn-names",
       "title": "IPtoASN AS names",
@@ -23,12 +23,12 @@
       "id": "asn-x4bnet",
       "title": "X4BNet curated VPN and datacenter ASN lists",
       "editions": ["full", "lite"],
-      "source": "https://github.com/X4BNet/lists_vpn/tree/3be9cf7d34230bb70da7fd778df8292017359791/input",
-      "revision": "3be9cf7d34230bb70da7fd778df8292017359791 (2026-12-18)",
+      "source": "https://github.com/X4BNet/lists_vpn/tree/97537d20811cc360e3c06a4c0852b7954cb21194/input",
+      "revision": "97537d20811cc360e3c06a4c0852b7954cb21194 (2026-12-20)",
       "licence": "MIT",
       "licenceUrl": "https://github.com/X4BNet/lists_vpn#license",
       "attribution": "VPN and datacenter ASN lists from X4BNet/lists_vpn curated inputs (MIT). Generated IP lists are not used.",
-      "retrieved": "2026-12-20",
+      "retrieved": "2026-12-21",
       "counts": {
         "vpnAsns": 27,
         "datacenterAsns": 945
@@ -46,7 +46,7 @@
       "licence": "CC BY 4.0",
       "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
       "attribution": "Error descriptions © Microsoft Corporation, from the Microsoft Entra documentation (MicrosoftDocs/entra-docs), CC BY 4.0. Text is reproduced with markdown removed; plain-English summaries are SignInLens additions.",
-      "retrieved": "2026-12-20",
+      "retrieved": "2026-12-21",
       "counts": {
         "codes": 351
       },
@@ -63,21 +63,21 @@
       "licence": "CC BY 4.0",
       "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
       "attribution": "Contains data from GeoNames (geonames.org), CC BY 4.0. Trimmed to names, regions and rounded coordinates.",
-      "retrieved": "2026-12-20",
+      "retrieved": "2026-12-21",
       "counts": {
-        "cities": 34298,
+        "cities": 34301,
         "countries": 244
       },
       "file": "geo.bin.gz",
-      "sha256": "2991efc494374568dd007682bd31b4b543d84434604b38e970d6912c9500ef29",
-      "bytes": 481376
+      "sha256": "ea30ef40de5de8f7ca43e40c9f4ac37b1a426e39bb657111bdb46df54e49db11",
+      "bytes": 481408
     },
     {
       "source": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
       "licence": "PDDL 1.0 (public domain)",
       "licenceUrl": "https://opendatacommons.org/licenses/pddl/1.0/",
       "attribution": "IP to ASN data from iptoasn.com, Public Domain Dedication and License (PDDL) 1.0.",
-      "retrieved": "2026-12-20",
+      "retrieved": "2026-12-21",
       "editions": ["full"],
       "id": "ipasn",
       "title": "IPtoASN IP-to-ASN ranges",
@@ -94,18 +94,18 @@
       "title": "Tor exit addresses",
       "editions": ["full"],
       "source": "https://collector.torproject.org/recent/exit-lists/",
-      "revision": "2026-12-16T07:33:00Z to 2026-12-20T02:10:00Z",
+      "revision": "2026-12-17T11:10:00Z to 2026-12-21T12:10:00Z",
       "licence": "CC0 1.0",
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
       "attribution": "Tor exit lists from Tor Metrics (The Tor Project), CC0.",
-      "retrieved": "2026-12-20",
+      "retrieved": "2026-12-21",
       "fastStaling": true,
       "counts": {
-        "exits": 1396
+        "exits": 1365
       },
       "file": "tor-exits.bin.gz",
-      "sha256": "137c962394418b31ffd8c1d46b317639afe0137c24371161f19eb0aa38455cae",
-      "bytes": 5073
+      "sha256": "93f550d8669e35e0b8e6de2ac508b9acd58315cc063e27574de49f688caab779",
+      "bytes": 4976
     }
   ]
 }
