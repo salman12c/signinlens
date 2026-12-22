@@ -25,7 +25,8 @@ export interface RuleMeta {
   modifiers: ModifierId[];
   description: string;
   falsePositives: string[];
-  references: Reference[];
+  /** In the rule file and docs/rules.md only; the built page carries no links. */
+  references?: Reference[];
   /** Declarative rules only. */
   match?: Condition;
   groupBy?: string[];
@@ -106,7 +107,6 @@ export interface Finding {
     country: string | null;
   } | null;
   falsePositives: string[];
-  references: Reference[];
   pivot: Pivot;
 }
 

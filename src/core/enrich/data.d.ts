@@ -31,3 +31,7 @@ declare module 'virtual:sil-rules' {
   const rules: unknown[];
   export default rules;
 }
+declare module 'virtual:sil-map' {
+  const map: import('../../../vite/map-plugin.ts').WorldMap;
+  export default map;
+}

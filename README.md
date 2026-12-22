@@ -4,12 +4,13 @@
 > SignInLens tells you whether the person who did log in should have.
 
 An offline, zero-trust explainer for Entra ID sign-in log exports, built for SOC analysts.
-Drop in the CSV exports from the Entra admin center and get every sign-in explained in plain
-English, the odd ones flagged and scored, and a ready-to-run KQL query for each finding.
 
 **No sign-in data ever leaves your browser.** There is no backend, no telemetry and no storage.
 The page forbids itself every network connection (`connect-src 'none'`), and CI proves it on
 every build. You don't have to take that on trust: see [Check it yourself](#check-it-yourself).
+
+Drop in the CSV exports from the Entra admin center and get every sign-in explained in plain
+English, the odd ones flagged and scored, and a ready-to-run KQL query for each finding.
 
 - **Full edition:** https://salman12c.github.io/signinlens/
 - **Lite edition:** https://salman12c.github.io/signinlens-lite/
@@ -21,16 +22,21 @@ every build. You don't have to take that on trust: see [Check it yourself](#chec
 1. In the Microsoft Entra admin center, open **Sign-in logs** (under Monitoring & health), set the
    date range and filters you need, and choose **Download → CSV**. Keep the interactive
    sign-ins file and, if you have them, the non-interactive file and the AuthDetails files.
-2. Open SignInLens and add the interactive file (required) and the non-interactive file
-   (optional, adds token-replay and session checks). Several days of exports can be added at
-   once; duplicate rows are removed.
-3. Press **Analyse**. Findings appear in the middle, most severe first. Select one to see what
-   happened, the evidence, how the score was reached, the sign-ins behind it (each one explained
-   in plain English), what else it could be, and a KQL query for Sentinel or Defender XDR.
-4. To share, switch on **Redact names and IPs** and export the Markdown report or findings CSV.
-   Every user, IP, device, tenant and session ID becomes a stable pseudonym such as `user-01`.
+2. Open SignInLens and drop the files in. The interactive file is required; the non-interactive
+   file adds the token-replay and session checks. Each file's header row is checked straight away,
+   and a file that isn't a sign-in export says so. Add more files at any time, or remove one with
+   its ×; duplicate rows across files are removed.
+3. Findings appear in the middle, most severe first. Select one to see what the logs show, how the
+   score was reached, what else would explain it, the sign-ins behind it (each one explained in
+   plain English), and a KQL query for Sentinel or Defender XDR.
+4. When the logs hold more than one person, each gets a tab. Pick one to see only that person, and
+   open their **Travel map** to see where the sign-ins came from and in what order. Locations come
+   from IP addresses and may be wrong.
+5. To share, switch on **Redact**, or export the **Share-safe report**. Every user, IP, device,
+   tenant and session ID becomes a stable pseudonym such as `user-01`. Exports follow the
+   selected person.
 
-Optional: load **your known networks** (corporate VPN or proxy egress) so those sign-ins score
+Optional: list your **Trusted networks** (corporate VPN or proxy egress) so those sign-ins score
 lower, and, in the full edition, a **range pack** of cloud and privacy-relay ranges built on
 your own machine. See [docs/self-host.md](docs/self-host.md).
 
@@ -38,7 +44,7 @@ your own machine. See [docs/self-host.md](docs/self-host.md).
 
 |                                       | Full                     | Lite         |
 | ------------------------------------- | ------------------------ | ------------ |
-| Size                                  | about 4.6 MB             | under 1.5 MB |
+| Size                                  | about 4.8 MB             | under 1.5 MB |
 | Network type from the export's ASN    | yes                      | yes          |
 | IP → ASN lookup when the ASN is blank | yes (IPtoASN)            | no           |
 | Tor exit list                         | yes, dated               | no           |
@@ -81,13 +87,13 @@ Findings say activity is _consistent with_ a pattern. They are leads for an anal
 
 ## Check it yourself
 
-- In the app, **Verify** shows the release tag, commit, build time and the SHA-256 of every
+- In the app, **Verify this build** (in the footer) shows the release tag, commit, build time and the SHA-256 of every
   bundled dataset.
 - In your browser, open the developer tools' Network tab and load your files: no requests.
 - From a terminal:
 
   ```sh
-  gh release download v0.1.0 --repo salman12c/signinlens --pattern 'signinlens-*.html' --pattern SHA256SUMS
+  gh release download v0.1.2 --repo salman12c/signinlens --pattern 'signinlens-*.html' --pattern SHA256SUMS
   gh attestation verify signinlens-full.html --repo salman12c/signinlens
   sha256sum -c SHA256SUMS
   curl -s https://salman12c.github.io/signinlens/ | sha256sum   # same as signinlens-full.html

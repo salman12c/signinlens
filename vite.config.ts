@@ -4,6 +4,7 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { cspPlugin } from './vite/csp-plugin.ts';
 import { datasetsPlugin } from './vite/datasets-plugin.ts';
+import { mapPlugin } from './vite/map-plugin.ts';
 import { resolveBuildInfo, resolveEdition } from './vite/build-info.ts';
 
 export default defineConfig(({ mode }) => {
@@ -11,7 +12,7 @@ export default defineConfig(({ mode }) => {
   const info = resolveBuildInfo(edition);
 
   return {
-    plugins: [datasetsPlugin(edition), svelte(), viteSingleFile(), cspPlugin()],
+    plugins: [datasetsPlugin(edition), mapPlugin(), svelte(), viteSingleFile(), cspPlugin()],
     define: {
       // Replaced with literals at build time, so `if (EDITION === 'full')` branches are
       // removed entirely from the lite bundle (see src/edition.ts).

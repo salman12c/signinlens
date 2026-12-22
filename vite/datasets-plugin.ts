@@ -9,7 +9,7 @@ import type { Edition } from '../src/core/schema/edition.ts';
  *   virtual:sil-data/manifest     dataset metadata for this edition (Verify page, staleness)
  *   virtual:sil-data/<id>         { marker, b64 } — gzipped dataset, base64-encoded
  *   virtual:sil-curated/<name>    data/curated/<name>.yaml as JSON
- *   virtual:sil-rules             every rules/*.yaml (rule metadata), sorted by file name
+ *   virtual:sil-rules             every rules/*.yaml (rule metadata) without its reference links
  *
  * Importing a dataset that the manifest doesn't list for the current edition fails the build,
  * so an IP dataset can never slip into the lite file. IP datasets also carry a plain-text marker
@@ -63,12 +63,20 @@ export function datasetsPlugin(edition: Edition, buildDir = 'data/build'): Plugi
       return null;
     },
     load(id) {
-      if (!id.startsWith('\0virtual:sil-')) return null;
       const name = id.slice(1);
+      const ours =
+        name === RULES_ID || name.startsWith(PREFIX_DATA) || name.startsWith(PREFIX_CURATED);
+      if (!id.startsWith('\0') || !ours) return null;
       if (name === RULES_ID) {
         const files = loadRuleFiles();
         for (const f of files) this.addWatchFile(f.file);
-        return `export default ${JSON.stringify(files.map((f) => f.data))};`;
+        // The page has no outbound links, so rule references stay in the repository.
+        const rules = files.map((f) => {
+          const rest = { ...(f.data as Record<string, unknown>) };
+          delete rest.references;
+          return rest;
+        });
+        return `export default ${JSON.stringify(rules)};`;
       }
       if (name.startsWith(PREFIX_CURATED)) {
         const file = `data/curated/${name.slice(PREFIX_CURATED.length)}.yaml`;
@@ -83,6 +91,9 @@ export function datasetsPlugin(edition: Edition, buildDir = 'data/build'): Plugi
           .map((d) => {
             const rest: Partial<ManifestEntry> = { ...d };
             delete rest.file;
+            // Shown as plain text, never as links.
+            for (const k of ['source', 'licenceUrl'])
+              if (typeof rest[k] === 'string') rest[k] = rest[k].replace(/^https?:\/\//, '');
             return rest;
           });
         return `export default ${JSON.stringify({ edition, datasets: forEdition })};`;

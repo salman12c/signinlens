@@ -107,7 +107,7 @@ function disabledReason(ctx: RuleContext, meta: RuleMeta): string | null {
     return `The export has none of ${meta.requiresAny.map((f) => `"${SIGNIN_FIELDS[f].label}"`).join(', ')}.`;
   }
   if (meta.needsNonInteractive && !ctx.coverage.hasNonInteractive) {
-    return 'Needs the non-interactive sign-ins export (slot 2).';
+    return 'Needs the non-interactive sign-ins export.';
   }
   return null;
 }
@@ -153,7 +153,6 @@ export function runRules(
         nonInteractive: d.nonInteractive ?? [],
         network: d.network ?? null,
         falsePositives: meta.falsePositives,
-        references: meta.references,
         pivot: buildPivot(ctx, d),
       });
     };

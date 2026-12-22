@@ -39,7 +39,7 @@ export function renderRulesDoc(): string {
       `- **Needs:** ${needs.join('; ') || 'nothing beyond a sign-in export'}`,
       `- **Score responds to:** ${r.modifiers.length ? r.modifiers.map((m) => `${m} (${MODIFIERS[m].weight > 0 ? '+' : ''}${MODIFIERS[m].weight})`).join(', ') : 'nothing: always ' + r.severity}`,
       `- **False positives:** ${r.falsePositives.join(' ')}`,
-      `- **References:** ${r.references.map((x) => `[${x.title}](${x.url})`).join(' · ')}`,
+      `- **References:** ${(r.references ?? []).map((x) => `[${x.title}](${x.url})`).join(' · ')}`,
       '',
     ].join('\n');
   });

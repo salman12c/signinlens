@@ -127,6 +127,12 @@ export class AnalysisClient {
     });
   }
 
+  /** Stops any load and makes the worker forget the loaded data. */
+  clear() {
+    this.finish({ status: 'cancelled' });
+    this.send({ type: 'clear' });
+  }
+
   cancel(graceMs = 750) {
     const active = this.active;
     if (!active) return;

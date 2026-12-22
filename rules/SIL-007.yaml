@@ -24,7 +24,7 @@ description:
   in the full edition, by IP range and Tor list. Corporate secure web gateways, privacy relays and
   your allowlist turn it down to information.'
 falsePositives:
-  - Corporate VPNs and egress hosted in a cloud (load your egress ranges into the allowlist).
+  - Corporate VPNs and egress hosted in a cloud, when their ranges aren't on the trusted networks list.
   - Staff who use a personal VPN service.
 references:
   - title: 'Conditional Access: using network signals'

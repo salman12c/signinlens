@@ -9,9 +9,9 @@ error reporting and no cookies.
   itself. They are never uploaded: the page's Content-Security-Policy (`connect-src 'none'`) makes
   the browser refuse every network request, and the automated tests check this on every build.
 - Nothing is written to storage. Close or reload the tab and the data is gone.
-- The optional lists (your known networks, a range pack) are handled the same way.
+- The optional lists (trusted networks, a range pack) are handled the same way.
 - Reports and CSV files you export are created in the tab and saved by your browser's normal
-  download. Switch on **Redact names and IPs** to replace users, IPs, devices, tenants and
+  download. Switch on **Redact** to replace users, IPs, devices, tenants and
   session IDs with stable pseudonyms (`user-01`, `ip-07`) in the view, the exports and the KQL.
 
 ## Hosting
@@ -32,8 +32,8 @@ file the site serves, and it works offline.
 
 ## Links
 
-Reference links (Microsoft Learn and similar) open in a new tab, without a referrer. Following
-one is a normal visit to that site.
+The page has no outbound links and loads nothing from other sites. The travel map is drawn from
+country outlines inside the page.
 
 ## Questions
 

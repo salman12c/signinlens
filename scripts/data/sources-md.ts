@@ -1,6 +1,7 @@
 #!/usr/bin/env tsx
 /** Generate DATA_SOURCES.md from data/datasets.lock.json and the curated files. */
 import { readFileSync, writeFileSync } from 'node:fs';
+import { buildWorldMap } from '../../vite/map-plugin.ts';
 import type { DatasetMeta } from './lib.ts';
 
 const lock = JSON.parse(readFileSync('data/datasets.lock.json', 'utf8')) as {
@@ -9,6 +10,7 @@ const lock = JSON.parse(readFileSync('data/datasets.lock.json', 'utf8')) as {
   created: string;
   datasets: DatasetMeta[];
 };
+const map = buildWorldMap().info;
 const editions = (d: DatasetMeta) =>
   d.editions.length === 2 ? 'full, lite' : d.editions.join(', ');
 const md = `# Data sources
@@ -39,6 +41,14 @@ ${lock.datasets
 `,
   )
   .join('\n')}
+## World map (travel map)
+
+- **Editions:** full, lite
+- **Source:** Natural Earth 1:110m countries, https://www.naturalearthdata.com/, as packaged by the npm package \`world-atlas\` ${map.version} (ISC)
+- **Licence:** [Public domain](https://www.naturalearthdata.com/about/terms-of-use/)
+- **SHA-256:** \`${map.sha256}\` (\`countries-110m.json\`)
+- **How it is used:** projected and turned into SVG paths at build time with d3-geo and topojson-client (ISC, build-time only). Country codes in \`data/map/country-codes.json\` come from GeoNames \`countryInfo.txt\` (CC BY 4.0, https://www.geonames.org/).
+
 ## Curated files (in this repository, MIT)
 
 | File | What | How it is checked |

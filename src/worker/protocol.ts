@@ -5,18 +5,30 @@ import type { DisabledRule, Severity } from '../core/rules/index.ts';
 import type { FileStats, Progress } from '../core/pipeline.ts';
 import type { Finding } from '../core/rules/types.ts';
 import type { Narrative } from '../core/explain/narrative.ts';
+import type { Travel } from '../core/report/travel.ts';
+import type { UserEntry } from '../core/report/users.ts';
 
 /** Questions the UI asks about the analysed dataset. `redact` switches every value to pseudonyms. */
 export type Query =
   | { kind: 'findings'; redact: boolean }
   | { kind: 'narrative'; record: number; redact: boolean }
   | { kind: 'timeline'; findingId: string; redact: boolean }
-  | { kind: 'export'; format: 'markdown' | 'csv'; redact: boolean };
+  /** `user` is a UserEntry key: a position, so no name crosses over when redaction is on. */
+  | { kind: 'travel'; user: number; redact: boolean }
+  /** `user` limits the export to one person's findings. */
+  | { kind: 'export'; format: 'markdown' | 'csv'; user: number | null; redact: boolean };
 
 export type QueryResult =
-  | { kind: 'findings'; findings: Finding[]; redacted: boolean }
+  | { kind: 'findings'; findings: Finding[]; users: UserEntry[]; redacted: boolean }
   | { kind: 'narrative'; narrative: Narrative; redacted: boolean }
-  | { kind: 'timeline'; rows: TimelineRow[]; redacted: boolean }
+  | {
+      kind: 'timeline';
+      rows: TimelineRow[];
+      /** Token replay only: the whole session, by network. */
+      session: TimelineRow[] | null;
+      redacted: boolean;
+    }
+  | { kind: 'travel'; travel: Travel; redacted: boolean }
   | {
       kind: 'export';
       format: 'markdown' | 'csv';
@@ -43,11 +55,14 @@ export interface TimelineRow {
   app: string | null;
   ip: string | null;
   network: string | null;
-  networkClass: string | null;
+  /** In words, such as "VPN provider". */
+  networkType: string | null;
   place: string | null;
   /** success / failure / interrupted / unknown, or "n ok, m failed" for a slice. */
   result: string;
   errorCode: number | null;
+  /** The row the finding is about: the different network, or the second end of a trip. */
+  flagged: boolean;
 }
 
 /** Optional user-supplied lists, held in worker memory only. */
@@ -94,6 +109,8 @@ export type WorkerRequest =
   | { type: 'ping' }
   | { type: 'load'; jobId: number; files: LoadFile[]; extras?: LoadExtras }
   | { type: 'cancel'; jobId: number }
+  /** Stops any load and forgets the loaded data. */
+  | { type: 'clear' }
   | { type: 'query'; reqId: number; query: Query };
 
 export type WorkerResponse =

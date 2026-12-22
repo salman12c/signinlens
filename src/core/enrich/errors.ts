@@ -2,6 +2,8 @@
  * Error code explanations: Microsoft's description (bundled `error-codes` dataset, CC BY 4.0)
  * plus SignInLens plain-English summaries for common codes (data/curated/error-overrides.yaml).
  */
+import { describeOnly } from './describe-only.ts';
+
 export interface MicrosoftErrorEntry {
   name: string;
   description: string;
@@ -19,8 +21,10 @@ export interface ErrorInfo {
   code: number;
   /** Microsoft's symbolic name, if documented. */
   name: string | null;
-  /** Microsoft's own description, if the code is in the public reference. */
+  /** Microsoft's own description, if the code is in the public reference. Instructions left out. */
   microsoft: string | null;
+  /** True when sentences were left out of `microsoft` (see describe-only.ts). */
+  shortened: boolean;
   plain: string | null;
   note: string | null;
   category: string | null;
@@ -39,10 +43,12 @@ export class ErrorCatalog {
     if (code === null || code === 0) return null;
     const ms = this.microsoft[String(code)];
     const ov = this.overrides[String(code)];
+    const described = ms?.description ? describeOnly(ms.description) : null;
     return {
       code,
       name: ms?.name || null,
-      microsoft: ms?.description ?? null,
+      microsoft: described?.text ?? null,
+      shortened: described?.shortened ?? false,
       plain: ov?.plain ?? null,
       note: ov?.note ?? null,
       category: ov?.category ?? null,

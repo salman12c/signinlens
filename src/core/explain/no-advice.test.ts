@@ -12,7 +12,7 @@ import { RuleContext } from '../rules/context.ts';
 import { Narrator } from './narrative.ts';
 
 const ADVICE =
-  /\b(revoke|rotate|reset (the|their|its|a) password|consider|recommend(s|ed)?|ask (the|whether|them|if)|confirm (with|who|whether|that|in)|check (which|whether|why|the|your|where|if|that)|review (the|what|activity|before|it|this)|treat (that|those|the|this|it)|look (at|for|into)|(worth|deserves) a look|no action|make sure|you should|should be (blocked|reset|revoked|documented)|block(ing)? it|disable (the|it|their)|investigate)\b/i;
+  /\b(revoke|rotate|reset (the|their|its|a) password|consider|recommend(s|ed)?|ask (the|whether|them|if)|confirm (with|who|whether|that|in)|check (which|whether|why|the|your|where|if|that)|review (the|what|activity|before|it|this)|treat (that|those|the|this|it)|look (at|for|into)|(worth|deserves) a look|no action|make sure|you should|should be (blocked|reset|revoked|documented)|block(ing)? it|disable (the|it|their)|investigate|compare (the|both|it)|load (your|the)|rule (these|those|this|that|it|them) out|better (moved|replaced)|try (again|to)|contact (your|the)|open a support|please|you must|needs? to be (changed|reset|blocked))\b/i;
 
 const offenders = (texts: Iterable<[string, string | null | undefined]>) =>
   [...texts].filter(([, t]) => t && ADVICE.test(t)).map(([where, t]) => `${where}: ${t}`);
@@ -85,6 +85,11 @@ describe('findings describe, they do not advise', async () => {
       'Check whether this account still needs legacy access.',
       'Confirm with the user.',
       'Next step: look at what happened next.',
+      'Rule these out first.',
+      'Treat the password as known.',
+      'Compare the devices on each side.',
+      'Load your egress ranges into the allowlist.',
+      'Please contact your admin.',
     ])
       expect(bad).toMatch(ADVICE);
   });

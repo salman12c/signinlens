@@ -62,7 +62,7 @@ test('warns when the bundled network data is over 30 days old', async ({ page, o
 
 test('the Verify view lists the build and its bundled datasets', async ({ page, openApp }) => {
   await openApp();
-  await page.getByTestId('verify-toggle').click();
+  await page.getByTestId('verify-open').click();
   const verify = page.getByTestId('verify');
   await expect(verify).toContainText("connect-src 'none'");
   const rows = page.getByTestId('datasets').locator('tbody tr');
@@ -77,6 +77,16 @@ test('shows no data warning while the data is fresh', async ({ page, openApp }) 
   const oldest = lock.datasets.map((d) => d.retrieved).sort()[0]!;
   await page.clock.setFixedTime(new Date(Date.parse(`${oldest}T00:00:00Z`) + 86_400_000));
   await openApp();
-  await expect(page.getByTestId('worker-status')).toHaveText('ready');
+  await workerReady(page);
   await expect(page.getByTestId('stale')).toHaveCount(0);
+});
+
+test('has no links out, in the page or in the pop-ups', async ({ page, openApp }) => {
+  await openApp();
+  await page.getByTestId('verify-open').click();
+  await expect(page.getByTestId('verify')).toBeVisible();
+  await expect(page.locator('a, iframe, img, form')).toHaveCount(0);
+  await expect(page.getByTestId('github')).toHaveText('GitHub');
+  await page.getByTestId('verify-close').click();
+  await expect(page.getByTestId('verify')).toHaveCount(0);
 });

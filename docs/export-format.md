@@ -9,9 +9,9 @@ in [`fixtures/headers/`](../fixtures/headers/). Invented example rows in the sam
 
 | File name pattern                                   | Kind                            | Used by SignInLens v1                    |
 | --------------------------------------------------- | ------------------------------- | ---------------------------------------- |
-| `InteractiveSignIns_<from>_<to>.csv`                | User sign-ins (interactive)     | Slot 1 (required)                        |
+| `InteractiveSignIns_<from>_<to>.csv`                | User sign-ins (interactive)     | Required                                 |
 | `InteractiveSignIns_AuthDetails_<from>_<to>.csv`    | Per-step authentication details | Optional companion, joined on Request ID |
-| `NonInteractiveSignIns_<from>_<to>.csv`             | User sign-ins (non-interactive) | Slot 2 (optional)                        |
+| `NonInteractiveSignIns_<from>_<to>.csv`             | User sign-ins (non-interactive) | Optional                                 |
 | `NonInteractiveSignIns_AuthDetails_<from>_<to>.csv` | Per-step authentication details | Optional companion                       |
 | `ApplicationSignIns_<from>_<to>.csv`                | Service principal sign-ins      | Out of scope: recognised and refused     |
 | `MSISignIns_<from>_<to>.csv`                        | Managed identity sign-ins       | Out of scope: recognised and refused     |
@@ -20,8 +20,7 @@ in [`fixtures/headers/`](../fixtures/headers/). Invented example rows in the sam
 
 - UTF-8 **with a BOM**, LF line endings, comma-separated, RFC 4180 quoting.
 - **Interactive and non-interactive exports have byte-identical headers** (57 columns). The app
-  can't tell them apart from content, so it uses the slot the file was dropped in and warns when
-  the file name suggests the other slot.
+  can't tell them apart from content, so it goes by the file name, and asks when the name doesn't say.
 - Header quirks the parser must tolerate (all present in the real export):
   - trailing spaces: `"Application ID "`, `"Resource ID "`
   - a double space: `"Autonomous system  number"`

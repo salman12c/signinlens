@@ -41,6 +41,8 @@ jobs:
         run: pnpm build
       - name: Size budget and lite dataset check
         run: pnpm check:size
+      - name: No links or web addresses in the page
+        run: pnpm check:links
       - name: Install Playwright browser
         run: pnpm exec playwright install --with-deps chromium
       - name: End-to-end trust tests (zero egress, CSP, no storage)

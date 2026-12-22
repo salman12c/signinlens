@@ -43,7 +43,10 @@ export const errorCodes: CodeRule = {
       const times =
         idx.length === 1 ? `at ${fmtTime(first)}` : `${count}, ${fmtRange(first, last)}`;
       const parts: string[] = [];
-      if (info?.microsoft) parts.push(`Microsoft's reference says: "${info.microsoft}"`);
+      if (info?.microsoft)
+        parts.push(
+          `Microsoft's reference${info.shortened ? ', shortened,' : ''} says: "${info.microsoft}"`,
+        );
       if (info?.plain && info.plain !== info.microsoft) parts.push(`In plain terms: ${info.plain}`);
       if (!info?.documented) {
         parts.push(

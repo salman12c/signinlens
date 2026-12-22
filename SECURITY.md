@@ -9,7 +9,7 @@ tab. This page states what it guarantees, how that is enforced, and what it can'
 Please report security problems privately through GitHub's
 [private vulnerability reporting](https://github.com/salman12c/signinlens/security/advisories/new)
 for this repository, not in a public issue. Include the edition, the release tag (shown on the
-in-app **Verify** page) and the steps to reproduce. Never attach real sign-in exports: describe
+in-app **Verify this build** page) and the steps to reproduce. Never attach real sign-in exports: describe
 the column layout or use the synthetic fixtures in `fixtures/synthetic/`.
 
 Supported versions: the latest release only.
@@ -20,7 +20,7 @@ Supported versions: the latest release only.
 | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | No sign-in data leaves the tab             | The page's Content-Security-Policy sets `connect-src 'none'`, `form-action 'none'` and `default-src 'none'`, so the browser blocks `fetch`, XHR, WebSocket, beacons and form posts. The analysis worker inherits the same policy. | Playwright records every request the page makes and fails on any, over `http://` and `file://`, for both editions. A test also calls `fetch()` from the page and checks the browser blocks it. |
 | Nothing is stored                          | No code uses `localStorage`, `sessionStorage`, IndexedDB, cookies, the Cache API or service workers (ESLint forbids them).                                                                                                        | An init script traps every storage API before the page loads; tests fail if any is touched.                                                                                                    |
-| No injected or remote code                 | Scripts and styles are inlined and allowed only by their SHA-256 hash; no `'unsafe-inline'` or `'unsafe-eval'` for scripts; no CDNs, web fonts or remote images.                                                                  | The CSP is asserted in tests; any CSP violation report fails the run.                                                                                                                          |
+| No injected or remote code                 | Scripts and styles are inlined and allowed only by their SHA-256 hash; no `'unsafe-inline'` or `'unsafe-eval'` for scripts; no CDNs, web fonts, remote images, map services or outbound links.                                    | The CSP is asserted in tests; any CSP violation report fails the run. `pnpm check:links` fails on any outbound link or unexpected address in a build.                                          |
 | Untrusted CSV text can't become markup     | Values are rendered as text by Svelte; `{@html}` and `innerHTML` with data are banned by lint rules.                                                                                                                              | Lint in CI.                                                                                                                                                                                    |
 | Exports can't run formulas in spreadsheets | CSV cells starting with `=`, `+`, `-`, `@`, tab or carriage return are prefixed with `'`. Markdown control characters are escaped.                                                                                                | Unit tests in `src/core/report/report.test.ts`.                                                                                                                                                |
 | Redacted exports contain no identifiers    | Pseudonyms are assigned inside the worker; the UI only receives redacted values.                                                                                                                                                  | A test gathers every user, IP, device, tenant and session ID from the demo data and fails if any appears in a redacted export, view or query.                                                  |
@@ -38,7 +38,7 @@ plus `<meta name="referrer" content="no-referrer">`.
 ## Checking a build yourself
 
 ```sh
-gh release download v0.1.0 --repo salman12c/signinlens --pattern 'signinlens-*.html' --pattern SHA256SUMS
+gh release download v0.1.2 --repo salman12c/signinlens --pattern 'signinlens-*.html' --pattern SHA256SUMS
 gh attestation verify signinlens-full.html --repo salman12c/signinlens
 sha256sum -c SHA256SUMS
 curl -s https://salman12c.github.io/signinlens/ | sha256sum   # matches signinlens-full.html
@@ -55,14 +55,14 @@ Or open the downloaded file with the network disconnected: it works the same.
   (see [docs/self-host.md](docs/self-host.md)).
 - **Browser extensions see the page.** An extension with access to all sites can read anything a
   page shows. Use a browser profile without extensions for sensitive investigations.
-- **Links open outside the sandbox.** Reference links (Microsoft Learn) open in a new tab with
-  `noopener noreferrer`. Following them sends no sign-in data, only the visit itself.
+- **No links out.** The page has no outbound links. Addresses, such as this repository's, are shown
+  as plain text.
 - **Hosting logs.** Loading the page from GitHub Pages is a normal web request that GitHub can
   log; see [PRIVACY.md](PRIVACY.md). The downloaded file avoids even that.
 - **Your own copy.** Files you export from SignInLens (reports, CSV) are saved where your browser
-  saves downloads. Handle them like the source export, or turn on **Redact names and IPs** first.
+  saves downloads. Handle them like the source export, or turn on **Redact** first.
 - **Findings are indicators.** They say activity is _consistent with_ a pattern. They are not
-  proof of compromise and can miss attacks the export doesn't show.
+  proof, and can miss activity the export doesn't show.
 
 ## Supply chain
 

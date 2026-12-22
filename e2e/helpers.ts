@@ -1,4 +1,5 @@
 import { test as base, expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 
@@ -91,7 +92,50 @@ export const test = base.extend<{ trust: TrustRecorder; openApp: () => Promise<v
 });
 
 export async function workerReady(page: Page) {
-  await expect(page.getByTestId('worker-status')).toHaveText('ready', { timeout: 10_000 });
+  await expect(page.getByTestId('app')).toHaveAttribute('data-worker', 'ready', {
+    timeout: 10_000,
+  });
+}
+
+export const synthetic = (name: string) => `fixtures/synthetic/${name}`;
+export const ALL_FILES = [
+  'interactive.csv',
+  'interactive-authdetails.csv',
+  'noninteractive.csv',
+  'noninteractive-authdetails.csv',
+].map(synthetic);
+
+type Files = Parameters<ReturnType<Page['getByTestId']>['setInputFiles']>[0];
+
+/** Adds files to the one drop area; reading starts by itself. */
+export async function add(page: Page, files: Files) {
+  await page.getByTestId('add-files').setInputFiles(files);
+}
+export async function outcome(page: Page, status: string) {
+  await expect(page.getByTestId('outcome')).toHaveAttribute('data-status', status, {
+    timeout: 20_000,
+  });
+}
+export async function load(page: Page, files: Files) {
+  await add(page, files);
+  await outcome(page, 'done');
+  await expect(page.getByTestId('finding-detail')).toBeVisible();
+}
+
+/** The synthetic interactive export cut down to one person. */
+export function onePerson(upn: string) {
+  const [header, ...rows] = readFileSync(synthetic('interactive.csv'), 'utf8').split(/\r?\n/);
+  return {
+    name: 'InteractiveSignIns_one.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from([header, ...rows.filter((r) => r.includes(upn))].join('\n')),
+  };
+}
+
+export async function nothingLeft(trust: TrustRecorder) {
+  expect(trust.egress).toEqual([]);
+  expect(await trust.storage()).toEqual([]);
+  expect(trust.violations).toEqual([]);
 }
 
 export { expect };

@@ -51,10 +51,6 @@ export function validateRuleMeta(raw: unknown): string[] {
   if (typeof m.needsNonInteractive !== 'boolean') err('needsNonInteractive must be true or false');
   if (!Array.isArray(m.falsePositives) || !m.falsePositives.length)
     err('falsePositives must list at least one');
-  if (!Array.isArray(m.references) || !m.references.length)
-    err('references must list at least one');
-  for (const r of m.references ?? [])
-    if (!/^https:\/\//.test(r.url)) err(`reference URL must be https: ${r.url}`);
   if (m.kind === 'declarative') {
     if (!m.match) err('declarative rules need match');
     if (!m.summary || !m.explain) err('declarative rules need summary and explain templates');

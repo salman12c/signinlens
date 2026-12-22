@@ -12,7 +12,7 @@
   note: One failure is usually a typo. Many failures from one IP against many accounts point to password spraying; many against one account point to guessing.
 '50053':
   category: credentials
-  plain: The account is locked after too many wrong passwords, or the sign-in came from an IP Microsoft has seen being used maliciously.
+  plain: The account is locked after too many wrong passwords, or the sign-in came from an IP address that Microsoft blocks.
   note: The failure reason text says which of the two it was.
 '50055':
   category: account

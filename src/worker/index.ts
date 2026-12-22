@@ -8,12 +8,16 @@ import { loadFiles, type LoadResult } from '../core/pipeline.ts';
 import { Enricher, loadCatalogs, parseRangePack } from '../core/enrich/enricher.ts';
 import { Allowlist } from '../core/enrich/allowlist.ts';
 import { correlate, SessionAggregator, type Correlation } from '../core/correlate/index.ts';
-import { evaluateRules, type RuleResult } from '../core/rules/index.ts';
+import type { NonInteractiveSummary } from '../core/correlate/types.ts';
+import { ASN_CLASS_LABEL, type AsnClass } from '../core/enrich/asn.ts';
+import { evaluateRules, type RuleResult, type Severity } from '../core/rules/index.ts';
 import { Redactor } from '../core/redact/redactor.ts';
 import { RuleContext } from '../core/rules/context.ts';
 import { Narrator } from '../core/explain/narrative.ts';
 import { markdownReport } from '../core/report/markdown.ts';
 import { findingsCsv } from '../core/report/csv.ts';
+import { travelFor } from '../core/report/travel.ts';
+import { listUsers, redactUsers, type UserEntry } from '../core/report/users.ts';
 import type {
   LoadSummary,
   Query,
@@ -27,7 +31,7 @@ declare const self: DedicatedWorkerGlobalScope;
 
 let current: { jobId: number; controller: AbortController } | null = null;
 // The analysed dataset. The UI never holds it; it asks questions (queries) instead.
-let analysed: {
+interface Analysed {
   load: LoadResult;
   correlation: Correlation;
   enricher: Enricher;
@@ -36,7 +40,9 @@ let analysed: {
   /** Built on first use. */
   redactor?: Redactor;
   narrator?: Narrator;
-} | null = null;
+  users?: UserEntry[];
+}
+let analysed: Analysed | null = null;
 
 const post = (msg: WorkerResponse) => self.postMessage(msg);
 
@@ -124,6 +130,74 @@ async function load(jobId: number, msg: Extract<WorkerRequest, { type: 'load' }>
   }
 }
 
+const usersOf = (a: Analysed) =>
+  (a.users ??= listUsers(a.load.interactive, a.correlation, a.rules.findings));
+
+const byTime = (x: TimelineRow, y: TimelineRow) => (x.time ?? 0) - (y.time ?? 0);
+
+const typeName = (c: AsnClass | null) => (c ? ASN_CLASS_LABEL[c] : null);
+
+const placeOf = (city: string | null | undefined, country: string | null | undefined) =>
+  [city, country].filter(Boolean).join(', ') || null;
+
+function interactiveRow(
+  a: Analysed,
+  i: number,
+  redactor: Redactor | null,
+  flagged: boolean,
+): TimelineRow[] {
+  const r = a.load.interactive[i];
+  const e = a.correlation.enrichment[i];
+  if (!r || !e) return [];
+  const user = r.upn ?? r.userId;
+  return [
+    {
+      kind: 'interactive',
+      record: i,
+      time: r.timestamp,
+      last: null,
+      count: 1,
+      user: redactor ? redactor.user(user) : user,
+      app: e.app?.name ?? r.appName,
+      ip: redactor ? redactor.ip(r.ip) : r.ip,
+      network: e.network.name,
+      networkType: typeName(e.network.classification?.class ?? null),
+      place: placeOf(r.geo?.city, r.geo?.country),
+      result: r.status,
+      errorCode: r.errorCode,
+      flagged,
+    },
+  ];
+}
+
+function sliceRow(
+  sum: NonInteractiveSummary,
+  index: number,
+  redactor: Redactor | null,
+): TimelineRow[] {
+  const sl = sum.slices[index];
+  if (!sl) return [];
+  const apps = Object.entries(sl.apps).sort((x, y) => y[1] - x[1]);
+  return [
+    {
+      kind: 'noninteractive',
+      record: null,
+      time: sl.first,
+      last: sl.last,
+      count: sl.count,
+      user: redactor ? redactor.user(sum.user) : sum.user,
+      app: apps.length ? apps[0]![0] + (apps.length > 1 ? ` +${apps.length - 1}` : '') : null,
+      ip: redactor ? redactor.ip(sl.ip) : sl.ip,
+      network: sl.networkName,
+      networkType: typeName(sl.networkClass),
+      place: placeOf(sl.city, sl.country),
+      result: `${sl.successes} ok, ${sl.failures} failed`,
+      errorCode: null,
+      flagged: !!sl.divergence && (sl.divergence.asn || sl.divergence.country),
+    },
+  ];
+}
+
 /** Where every redaction decision is made: the UI only ever receives the redacted values. */
 function answer(q: Query): QueryResult {
   const a = analysed;
@@ -133,8 +207,15 @@ function answer(q: Query): QueryResult {
     : null;
   const findings = redactor ? a.rules.findings.map((f) => redactor.finding(f)) : a.rules.findings;
   switch (q.kind) {
-    case 'findings':
-      return { kind: 'findings', findings, redacted: !!redactor };
+    case 'findings': {
+      const users = usersOf(a);
+      return {
+        kind: 'findings',
+        findings,
+        users: redactor ? redactUsers(users, redactor) : users,
+        redacted: !!redactor,
+      };
+    }
     case 'narrative': {
       if (!Number.isInteger(q.record) || !a.load.interactive[q.record]) {
         throw new Error('No such sign-in.');
@@ -152,67 +233,46 @@ function answer(q: Query): QueryResult {
     case 'timeline': {
       const f = a.rules.findings.find((x) => x.id === q.findingId);
       if (!f) throw new Error('No such finding.');
-      const ip = (v: string | null) => (redactor ? redactor.ip(v) : v);
-      const user = (v: string | null) => (redactor ? redactor.user(v) : v);
-      const rows: TimelineRow[] = [];
-      for (const i of f.records) {
-        const r = a.load.interactive[i];
-        const e = a.correlation.enrichment[i];
-        if (!r || !e) continue;
-        rows.push({
-          kind: 'interactive',
-          record: i,
-          time: r.timestamp,
-          last: null,
-          count: 1,
-          user: user(r.upn ?? r.userId),
-          app: e.app?.name ?? r.appName,
-          ip: ip(r.ip),
-          network: e.network.name,
-          networkClass: e.network.classification?.class ?? null,
-          place: [r.geo?.city, r.geo?.country].filter(Boolean).join(', ') || null,
-          result: r.status,
-          errorCode: r.errorCode,
-        });
-      }
+      const rows = f.records.flatMap((i, n) =>
+        interactiveRow(a, i, redactor, f.ruleId === 'SIL-008' && n > 0),
+      );
       for (const ref of f.nonInteractive) {
         const sum = a.correlation.nonInteractive[ref.summary];
-        if (!sum) continue;
-        for (const si of ref.slices) {
-          const sl = sum.slices[si];
-          if (!sl) continue;
-          const apps = Object.entries(sl.apps).sort((x, y) => y[1] - x[1]);
-          rows.push({
-            kind: 'noninteractive',
-            record: null,
-            time: sl.first,
-            last: sl.last,
-            count: sl.count,
-            user: user(sum.user),
-            app: apps.length ? apps[0]![0] + (apps.length > 1 ? ` +${apps.length - 1}` : '') : null,
-            ip: ip(sl.ip),
-            network: sl.networkName,
-            networkClass: sl.networkClass,
-            place: [sl.city, sl.country].filter(Boolean).join(', ') || null,
-            result: `${sl.successes} ok, ${sl.failures} failed`,
-            errorCode: null,
-          });
-        }
+        if (sum) rows.push(...ref.slices.flatMap((si) => sliceRow(sum, si, redactor)));
       }
-      rows.sort((x, y) => (x.time ?? 0) - (y.time ?? 0));
-      return { kind: 'timeline', rows, redacted: !!redactor };
+      let session: TimelineRow[] | null = null;
+      const joined = a.correlation.nonInteractive[f.nonInteractive[0]?.summary ?? -1];
+      if (f.ruleId === 'SIL-016' && joined) {
+        session = [
+          ...f.records.flatMap((i) => interactiveRow(a, i, redactor, false)),
+          ...joined.slices.flatMap((_, si) => sliceRow(joined, si, redactor)),
+        ].sort(byTime);
+      }
+      return { kind: 'timeline', rows: rows.sort(byTime), session, redacted: !!redactor };
+    }
+    case 'travel': {
+      const user = usersOf(a)[q.user];
+      if (!user) throw new Error('No such person.');
+      const ctx = new RuleContext(a.load, a.correlation, a.enricher);
+      return { kind: 'travel', travel: travelFor(ctx, user.id, redactor), redacted: !!redactor };
     }
     case 'export': {
       const s = a.summary;
       const day = new Date().toISOString().slice(0, 10).replace(/-/g, '');
       const suffix = redactor ? '-redacted' : '';
+      const only = q.user === null ? null : usersOf(a)[q.user];
+      if (only === undefined) throw new Error('No such person.');
+      const onlyId = only && (redactor ? redactor.pseudonym('user', only.id) : only.id);
+      const chosen = onlyId ? findings.filter((f) => f.users.includes(onlyId)) : findings;
+      const counts: Record<Severity, number> = { high: 0, medium: 0, low: 0, info: 0 };
+      for (const f of chosen) counts[f.severity]++;
       if (q.format === 'csv') {
         return {
           kind: 'export',
           format: 'csv',
           filename: `signinlens-findings-${day}${suffix}.csv`,
           mime: 'text/csv;charset=utf-8',
-          text: findingsCsv(findings),
+          text: findingsCsv(chosen),
           redacted: !!redactor,
         };
       }
@@ -236,8 +296,9 @@ function answer(q: Query): QueryResult {
           nonInteractiveRows: s.nonInteractiveRows,
           users: s.users,
           files: s.files.map((f) => ({ name: f.fileName, rows: f.rows })),
-          findings,
-          counts: a.rules.counts,
+          findings: chosen,
+          counts,
+          person: onlyId,
           disabled: a.rules.disabled,
           redacted: !!redactor,
         }),
@@ -266,6 +327,11 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
           message: err instanceof Error ? err.message : String(err),
         });
       }
+      break;
+    case 'clear':
+      current?.controller.abort();
+      current = null;
+      analysed = null;
       break;
     case 'cancel':
       if (current?.jobId === msg.jobId) current.controller.abort();

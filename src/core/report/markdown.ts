@@ -1,6 +1,6 @@
 /**
  * Markdown report of one analysis: what was loaded, findings by severity, and each finding with
- * its score breakdown, evidence, KQL and references. Values from the export are escaped so a
+ * its score breakdown, evidence and KQL. Values from the export are escaped so a
  * crafted user agent or name can't inject links, HTML or table breaks into the report.
  */
 import { LIMITS_NOTICE } from './notice.ts';
@@ -20,6 +20,8 @@ export interface ReportInput {
   findings: readonly Finding[];
   counts: Record<Severity, number>;
   disabled: readonly DisabledRule[];
+  /** Set when the report covers one person's findings only. */
+  person?: string | null;
   /** Findings were redacted (pseudonyms) before being passed in. */
   redacted: boolean;
 }
@@ -82,11 +84,6 @@ function findingSection(f: Finding, n: number, redacted: boolean): string {
     ),
   );
   out.push('```');
-  if (f.references.length) {
-    out.push('', '**References**', '');
-    // Reference URLs come from the bundled rule files, not from the export.
-    for (const r of f.references) out.push(`- [${md(r.title)}](${r.url})`);
-  }
   return out.join('\n');
 }
 
@@ -114,6 +111,8 @@ export function markdownReport(input: ReportInput): string {
       `- Files: ${input.files.map((f) => `${md(f.name)} (${f.rows.toLocaleString('en-GB')} rows)`).join(', ')}`,
     );
   }
+
+  if (input.person) out.push(`- Findings limited to: ${md(input.person)}`);
 
   out.push('', '## Findings', '', '| Severity | Findings |', '|---|---:|');
   for (const s of [...SEVERITIES].reverse())

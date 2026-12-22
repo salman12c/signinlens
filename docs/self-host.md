@@ -49,7 +49,7 @@ You need Node 24, pnpm 10 and git.
 ```sh
 git clone https://github.com/salman12c/signinlens.git
 cd signinlens
-git checkout v0.1.0            # or any release tag
+git checkout v0.1.2            # or any release tag
 pnpm install --frozen-lockfile
 pnpm data:pull                 # downloads the pinned datasets and checks their SHA-256
 pnpm build                     # dist/full/index.html and dist/lite/index.html

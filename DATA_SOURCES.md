@@ -74,6 +74,14 @@ The in-app **Verify this build** page shows the same list.
 - **Contents:** 1,365 exits
 - **SHA-256:** `93f550d8669e35e0b8e6de2ac508b9acd58315cc063e27574de49f688caab779`
 
+## World map (travel map)
+
+- **Editions:** full, lite
+- **Source:** Natural Earth 1:110m countries, https://www.naturalearthdata.com/, as packaged by the npm package `world-atlas` 2.0.2 (ISC)
+- **Licence:** [Public domain](https://www.naturalearthdata.com/about/terms-of-use/)
+- **SHA-256:** `2516c915867c7baf18ddec727aec46c315541a07cfb3d79a6559b05d5e94eee8` (`countries-110m.json`)
+- **How it is used:** projected and turned into SVG paths at build time with d3-geo and topojson-client (ISC, build-time only). Country codes in `data/map/country-codes.json` come from GeoNames `countryInfo.txt` (CC BY 4.0, https://www.geonames.org/).
+
 ## Curated files (in this repository, MIT)
 
 | File                                | What                                                                                                         | How it is checked                                                                                 |

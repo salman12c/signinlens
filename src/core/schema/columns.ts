@@ -219,11 +219,11 @@ export type SigninKind = 'interactive' | 'noninteractive';
 /**
  * The portal names downloads like "InteractiveSignIns_2026-12-19_2026-12-20.csv" and
  * "NonInteractiveSignIns_AuthDetails_….csv". Returns null when the name gives no hint
- * (renamed files are fine; the slot decides).
+ * (renamed files are fine; the type chosen in the Files pane decides).
  */
 export function signinKindFromFileName(fileName: string): SigninKind | null {
   const name = fileName.toLowerCase().replace(/[^a-z]/g, '');
-  if (name.includes('noninteractivesignins')) return 'noninteractive';
-  if (name.includes('interactivesignins')) return 'interactive';
+  if (name.includes('noninteractive')) return 'noninteractive';
+  if (name.includes('interactive')) return 'interactive';
   return null;
 }

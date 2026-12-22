@@ -74,12 +74,6 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 | order by TimeGenerated asc
 ```
 
-**References**
-
-- [Token theft playbook (Microsoft)](https://learn.microsoft.com/en-us/security/zero-trust/security-operations-playbook-token-theft)
-- [MITRE ATT&CK T1550.001: Application Access Token](https://attack.mitre.org/techniques/T1550/001/)
-- [Continuous access evaluation in Microsoft Entra](https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-continuous-access-evaluation)
-
 ### 2. High 90: SIL-006 Conditional Access not applied to a sensitive app
 
 **User:** user-09 · **When:** 2026-11-04 03:12 UTC · **Confidence:** medium
@@ -134,11 +128,6 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 | project TimeGenerated, Table, UserPrincipalName, IPAddress, AutonomousSystemNumber, Location, AppDisplayName, ResourceDisplayName, ClientAppUsed, UserAgent, ResultType, ResultDescription, AuthenticationRequirement, ConditionalAccessStatus, SessionId, CorrelationId, UniqueTokenIdentifier
 | order by TimeGenerated asc
 ```
-
-**References**
-
-- [Conditional Access policy insights: monitoring and evaluation](https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-conditional-access-report-only)
-- [Require MFA for Azure management with Conditional Access](https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-old-require-mfa-azure-mgmt)
 
 ### 3. High 90: SIL-003 Device code flow
 
@@ -197,12 +186,6 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 | order by TimeGenerated asc
 ```
 
-**References**
-
-- [Authentication flows as a condition in Conditional Access policy](https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-authentication-flows)
-- [MITRE ATT&CK T1566.002: Spearphishing Link](https://attack.mitre.org/techniques/T1566/002/)
-- [MITRE ATT&CK T1528: Steal Application Access Token](https://attack.mitre.org/techniques/T1528/)
-
 ### 4. High 90: SIL-010 MFA fatigue
 
 **User:** user-08 · **When:** 2026-11-05 23:40 UTC to 2026-11-06 00:06 UTC · **Confidence:** medium
@@ -257,11 +240,6 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 | project TimeGenerated, Table, UserPrincipalName, IPAddress, AutonomousSystemNumber, Location, AppDisplayName, ResourceDisplayName, ClientAppUsed, UserAgent, ResultType, ResultDescription, AuthenticationRequirement, ConditionalAccessStatus, SessionId, CorrelationId, UniqueTokenIdentifier
 | order by TimeGenerated asc
 ```
-
-**References**
-
-- [How number matching works in MFA push notifications](https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-mfa-number-match)
-- [MITRE ATT&CK T1621: Multi-Factor Authentication Request Generation](https://attack.mitre.org/techniques/T1621/)
 
 ### 5. High 85: SIL-009 Password spray pattern
 
@@ -318,12 +296,6 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 | order by TimeGenerated asc
 ```
 
-**References**
-
-- [Password spray investigation (Microsoft playbook)](https://learn.microsoft.com/en-us/security/zero-trust/security-operations-playbook-password-spray)
-- [Prevent attacks using smart lockout](https://learn.microsoft.com/en-us/entra/identity/authentication/howto-password-smart-lockout)
-- [MITRE ATT&CK T1110.003: Password Spraying](https://attack.mitre.org/techniques/T1110/003/)
-
 ### 6. High 80: SIL-018 Session continued from a new network long after sign-in
 
 **User:** user-12 · **When:** 2026-11-03 08:23 UTC to 2026-11-03 11:58 UTC · **Confidence:** medium
@@ -377,12 +349,6 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 | project TimeGenerated, Table, UserPrincipalName, IPAddress, AutonomousSystemNumber, Location, AppDisplayName, ResourceDisplayName, ClientAppUsed, UserAgent, ResultType, ResultDescription, AuthenticationRequirement, ConditionalAccessStatus, SessionId, CorrelationId, UniqueTokenIdentifier
 | order by TimeGenerated asc
 ```
-
-**References**
-
-- [Configure adaptive session lifetime policies](https://learn.microsoft.com/en-us/entra/identity/conditional-access/howto-conditional-access-session-lifetime)
-- [Continuous access evaluation in Microsoft Entra](https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-continuous-access-evaluation)
-- [MITRE ATT&CK T1550.001: Application Access Token](https://attack.mitre.org/techniques/T1550/001/)
 
 ### 7. High 80: SIL-004 Single-factor sign-in succeeded
 
@@ -441,11 +407,6 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 | order by TimeGenerated asc
 ```
 
-**References**
-
-- [Require MFA for all users with Conditional Access](https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-all-users-mfa-strength)
-- [Require MFA for Azure management with Conditional Access](https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-old-require-mfa-azure-mgmt)
-
 ### 8. High 80: SIL-012 Scripted or tooling user agent
 
 **User:** user-09 · **When:** 2026-11-04 03:12 UTC · **Confidence:** high
@@ -479,7 +440,7 @@ user-09 signed in to Azure CLI at 4 Nov 2026 03:12 UTC with the user agent of Py
 **Could also be**
 
 - Administrators and developers who script against Microsoft Graph or Azure.
-- Automation running under a user account (better moved to a service principal).
+- Automation running under a user account.
 
 **KQL (Microsoft Sentinel)**
 
@@ -502,11 +463,6 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 | project TimeGenerated, Table, UserPrincipalName, IPAddress, AutonomousSystemNumber, Location, AppDisplayName, ResourceDisplayName, ClientAppUsed, UserAgent, ResultType, ResultDescription, AuthenticationRequirement, ConditionalAccessStatus, SessionId, CorrelationId, UniqueTokenIdentifier
 | order by TimeGenerated asc
 ```
-
-**References**
-
-- [MITRE ATT&CK T1059: Command and Scripting Interpreter](https://attack.mitre.org/techniques/T1059/)
-- [MITRE ATT&CK T1078.004: Cloud Accounts](https://attack.mitre.org/techniques/T1078/004/)
 
 ### 9. High 80: SIL-002 Legacy authentication
 
@@ -564,12 +520,6 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 | order by TimeGenerated asc
 ```
 
-**References**
-
-- [Block legacy authentication with Conditional Access](https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-block-legacy-authentication)
-- [signIn resource type (Microsoft Graph)](https://learn.microsoft.com/en-us/graph/api/resources/signin?view=graph-rest-1.0)
-- [MITRE ATT&CK T1078.004: Cloud Accounts](https://attack.mitre.org/techniques/T1078/004/)
-
 ### 10. High 75: SIL-019 Tooling or unusual app inside a session
 
 **User:** user-09 · **When:** 2026-11-04 03:21 UTC to 2026-11-04 03:39 UTC · **Confidence:** high
@@ -622,12 +572,6 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 | order by TimeGenerated asc
 ```
 
-**References**
-
-- [Token theft playbook (Microsoft)](https://learn.microsoft.com/en-us/security/zero-trust/security-operations-playbook-token-theft)
-- [MITRE ATT&CK T1528: Steal Application Access Token](https://attack.mitre.org/techniques/T1528/)
-- [MITRE ATT&CK T1059: Command and Scripting Interpreter](https://attack.mitre.org/techniques/T1059/)
-
 ### 11. High 75: SIL-019 Tooling or unusual app inside a session
 
 **User:** user-10 · **When:** 2026-11-04 14:35 UTC to 2026-11-04 15:35 UTC · **Confidence:** high
@@ -679,12 +623,6 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 | project TimeGenerated, Table, UserPrincipalName, IPAddress, AutonomousSystemNumber, Location, AppDisplayName, ResourceDisplayName, ClientAppUsed, UserAgent, ResultType, ResultDescription, AuthenticationRequirement, ConditionalAccessStatus, SessionId, CorrelationId, UniqueTokenIdentifier
 | order by TimeGenerated asc
 ```
-
-**References**
-
-- [Token theft playbook (Microsoft)](https://learn.microsoft.com/en-us/security/zero-trust/security-operations-playbook-token-theft)
-- [MITRE ATT&CK T1528: Steal Application Access Token](https://attack.mitre.org/techniques/T1528/)
-- [MITRE ATT&CK T1059: Command and Scripting Interpreter](https://attack.mitre.org/techniques/T1059/)
 
 ### 12. High 75: SIL-008 Impossible travel
 
@@ -739,11 +677,6 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 | project TimeGenerated, Table, UserPrincipalName, IPAddress, AutonomousSystemNumber, Location, AppDisplayName, ResourceDisplayName, ClientAppUsed, UserAgent, ResultType, ResultDescription, AuthenticationRequirement, ConditionalAccessStatus, SessionId, CorrelationId, UniqueTokenIdentifier
 | order by TimeGenerated asc
 ```
-
-**References**
-
-- [Conditional Access: using network signals](https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-assignment-network)
-- [MITRE ATT&CK T1078.004: Cloud Accounts](https://attack.mitre.org/techniques/T1078/004/)
 
 ### 13. High 70: SIL-004 Single-factor sign-in succeeded
 
@@ -801,11 +734,6 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 | order by TimeGenerated asc
 ```
 
-**References**
-
-- [Require MFA for all users with Conditional Access](https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-all-users-mfa-strength)
-- [Require MFA for Azure management with Conditional Access](https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-old-require-mfa-azure-mgmt)
-
 ### 14. High 70: SIL-012 Scripted or tooling user agent
 
 **User:** user-05 · **When:** 2026-11-06 06:10 UTC to 2026-11-06 06:50 UTC · **Confidence:** high
@@ -838,7 +766,7 @@ user-05 signed in to Exchange Online from 6 Nov 2026 06:10 to 06:50 UTC (40 minu
 **Could also be**
 
 - Administrators and developers who script against Microsoft Graph or Azure.
-- Automation running under a user account (better moved to a service principal).
+- Automation running under a user account.
 
 **KQL (Microsoft Sentinel)**
 
@@ -861,11 +789,6 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 | project TimeGenerated, Table, UserPrincipalName, IPAddress, AutonomousSystemNumber, Location, AppDisplayName, ResourceDisplayName, ClientAppUsed, UserAgent, ResultType, ResultDescription, AuthenticationRequirement, ConditionalAccessStatus, SessionId, CorrelationId, UniqueTokenIdentifier
 | order by TimeGenerated asc
 ```
-
-**References**
-
-- [MITRE ATT&CK T1059: Command and Scripting Interpreter](https://attack.mitre.org/techniques/T1059/)
-- [MITRE ATT&CK T1078.004: Cloud Accounts](https://attack.mitre.org/techniques/T1078/004/)
 
 ### 15. High 65: SIL-007 Hosting, VPN, Tor or cloud network
 
@@ -896,7 +819,7 @@ user-09 made 4 interactive sign-ins (1 successful) from 4 Nov 2026 02:43 to 03:1
 
 **Could also be**
 
-- Corporate VPNs and egress hosted in a cloud (load your egress ranges into the allowlist).
+- Corporate VPNs and egress hosted in a cloud, when their ranges aren't on the trusted networks list.
 - Staff who use a personal VPN service.
 
 **KQL (Microsoft Sentinel)**
@@ -921,19 +844,13 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 | order by TimeGenerated asc
 ```
 
-**References**
-
-- [Conditional Access: using network signals](https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-assignment-network)
-- [MITRE ATT&CK T1090: Proxy](https://attack.mitre.org/techniques/T1090/)
-- [MITRE ATT&CK T1090.003: Multi-hop Proxy](https://attack.mitre.org/techniques/T1090/003/)
-
 ### 16. Medium 60: SIL-017 Session seen from several networks
 
 **User:** user-12 · **When:** 2026-11-03 08:23 UTC to 2026-11-03 11:58 UTC · **Confidence:** high
 
 user-12: one session active from 2 networks (BT (residential broadband) and M247 (VPN provider)).
 
-Session session-31 for user-12 was active from BT (residential broadband) and M247 (VPN provider) across GB and NL. Activity from BT (residential broadband) (GB) ran 3 Nov 2026 09:56 to 11:38 UTC, and from M247 (VPN provider) (NL) 3 Nov 2026 10:14 to 11:58 UTC: the two overlap. A session moving between networks this quickly is consistent with the token being used in two places at once, and also with Wi-Fi to mobile roaming or a VPN being switched on. Compare the devices and user agents on each side.
+Session session-31 for user-12 was active from BT (residential broadband) and M247 (VPN provider) across GB and NL. Activity from BT (residential broadband) (GB) ran 3 Nov 2026 09:56 to 11:38 UTC, and from M247 (VPN provider) (NL) 3 Nov 2026 10:14 to 11:58 UTC: the two overlap. A session moving between networks this quickly is consistent with the token being used in two places at once, and also with Wi-Fi to mobile roaming or a VPN being switched on.
 
 **Why this score**
 
@@ -979,11 +896,6 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 | project TimeGenerated, Table, UserPrincipalName, IPAddress, AutonomousSystemNumber, Location, AppDisplayName, ResourceDisplayName, ClientAppUsed, UserAgent, ResultType, ResultDescription, AuthenticationRequirement, ConditionalAccessStatus, SessionId, CorrelationId, UniqueTokenIdentifier
 | order by TimeGenerated asc
 ```
-
-**References**
-
-- [Token theft playbook (Microsoft)](https://learn.microsoft.com/en-us/security/zero-trust/security-operations-playbook-token-theft)
-- [MITRE ATT&CK T1550.001: Application Access Token](https://attack.mitre.org/techniques/T1550/001/)
 
 ### 17. Medium 60: SIL-013 First seen for this user
 
@@ -1039,10 +951,6 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 | order by TimeGenerated asc
 ```
 
-**References**
-
-- [Sign-in logs in Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-sign-ins)
-
 ### 18. Medium 55: SIL-007 Hosting, VPN, Tor or cloud network
 
 **User:** user-10 · **When:** 2026-11-04 14:20 UTC · **Confidence:** high
@@ -1071,7 +979,7 @@ user-10 made 1 interactive sign-in (1 successful) at 4 Nov 2026 14:20 UTC from D
 
 **Could also be**
 
-- Corporate VPNs and egress hosted in a cloud (load your egress ranges into the allowlist).
+- Corporate VPNs and egress hosted in a cloud, when their ranges aren't on the trusted networks list.
 - Staff who use a personal VPN service.
 
 **KQL (Microsoft Sentinel)**
@@ -1095,12 +1003,6 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 | project TimeGenerated, Table, UserPrincipalName, IPAddress, AutonomousSystemNumber, Location, AppDisplayName, ResourceDisplayName, ClientAppUsed, UserAgent, ResultType, ResultDescription, AuthenticationRequirement, ConditionalAccessStatus, SessionId, CorrelationId, UniqueTokenIdentifier
 | order by TimeGenerated asc
 ```
-
-**References**
-
-- [Conditional Access: using network signals](https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-assignment-network)
-- [MITRE ATT&CK T1090: Proxy](https://attack.mitre.org/techniques/T1090/)
-- [MITRE ATT&CK T1090.003: Multi-hop Proxy](https://attack.mitre.org/techniques/T1090/003/)
 
 ### 19. Medium 55: SIL-007 Hosting, VPN, Tor or cloud network
 
@@ -1130,7 +1032,7 @@ user-08 made 9 interactive sign-ins (1 successful) from 5 Nov 2026 23:40 UTC to 
 
 **Could also be**
 
-- Corporate VPNs and egress hosted in a cloud (load your egress ranges into the allowlist).
+- Corporate VPNs and egress hosted in a cloud, when their ranges aren't on the trusted networks list.
 - Staff who use a personal VPN service.
 
 **KQL (Microsoft Sentinel)**
@@ -1154,12 +1056,6 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 | project TimeGenerated, Table, UserPrincipalName, IPAddress, AutonomousSystemNumber, Location, AppDisplayName, ResourceDisplayName, ClientAppUsed, UserAgent, ResultType, ResultDescription, AuthenticationRequirement, ConditionalAccessStatus, SessionId, CorrelationId, UniqueTokenIdentifier
 | order by TimeGenerated asc
 ```
-
-**References**
-
-- [Conditional Access: using network signals](https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-assignment-network)
-- [MITRE ATT&CK T1090: Proxy](https://attack.mitre.org/techniques/T1090/)
-- [MITRE ATT&CK T1090.003: Multi-hop Proxy](https://attack.mitre.org/techniques/T1090/003/)
 
 ### 20. Medium 55: SIL-007 Hosting, VPN, Tor or cloud network
 
@@ -1189,7 +1085,7 @@ user-05 made 3 interactive sign-ins (3 successful) from 6 Nov 2026 06:10 to 06:5
 
 **Could also be**
 
-- Corporate VPNs and egress hosted in a cloud (load your egress ranges into the allowlist).
+- Corporate VPNs and egress hosted in a cloud, when their ranges aren't on the trusted networks list.
 - Staff who use a personal VPN service.
 
 **KQL (Microsoft Sentinel)**
@@ -1213,12 +1109,6 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 | project TimeGenerated, Table, UserPrincipalName, IPAddress, AutonomousSystemNumber, Location, AppDisplayName, ResourceDisplayName, ClientAppUsed, UserAgent, ResultType, ResultDescription, AuthenticationRequirement, ConditionalAccessStatus, SessionId, CorrelationId, UniqueTokenIdentifier
 | order by TimeGenerated asc
 ```
-
-**References**
-
-- [Conditional Access: using network signals](https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-assignment-network)
-- [MITRE ATT&CK T1090: Proxy](https://attack.mitre.org/techniques/T1090/)
-- [MITRE ATT&CK T1090.003: Multi-hop Proxy](https://attack.mitre.org/techniques/T1090/003/)
 
 ### 21. Medium 50: SIL-013 First seen for this user
 
@@ -1273,10 +1163,6 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 | order by TimeGenerated asc
 ```
 
-**References**
-
-- [Sign-in logs in Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-sign-ins)
-
 ### 22. Medium 50: SIL-013 First seen for this user
 
 **User:** user-08 · **When:** 2026-11-06 00:06 UTC · **Confidence:** medium
@@ -1330,10 +1216,6 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 | order by TimeGenerated asc
 ```
 
-**References**
-
-- [Sign-in logs in Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-sign-ins)
-
 ### 23. Medium 50: SIL-013 First seen for this user
 
 **User:** user-05 · **When:** 2026-11-06 06:10 UTC · **Confidence:** medium
@@ -1386,10 +1268,6 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 | project TimeGenerated, Table, UserPrincipalName, IPAddress, AutonomousSystemNumber, Location, AppDisplayName, ResourceDisplayName, ClientAppUsed, UserAgent, ResultType, ResultDescription, AuthenticationRequirement, ConditionalAccessStatus, SessionId, CorrelationId, UniqueTokenIdentifier
 | order by TimeGenerated asc
 ```
-
-**References**
-
-- [Sign-in logs in Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-sign-ins)
 
 ### 24. Low 40: SIL-005 Success on an unmanaged device
 
@@ -1447,11 +1325,6 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 | order by TimeGenerated asc
 ```
 
-**References**
-
-- [Require device compliance with Conditional Access](https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-all-users-device-compliance)
-- [What is device identity in Microsoft Entra ID?](https://learn.microsoft.com/en-us/entra/identity/devices/overview)
-
 ### 25. Low 35: SIL-013 First seen for this user
 
 **User:** user-06 · **When:** 2026-11-05 09:47 UTC · **Confidence:** medium
@@ -1503,10 +1376,6 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 | project TimeGenerated, Table, UserPrincipalName, IPAddress, AutonomousSystemNumber, Location, AppDisplayName, ResourceDisplayName, ClientAppUsed, UserAgent, ResultType, ResultDescription, AuthenticationRequirement, ConditionalAccessStatus, SessionId, CorrelationId, UniqueTokenIdentifier
 | order by TimeGenerated asc
 ```
-
-**References**
-
-- [Sign-in logs in Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-sign-ins)
 
 ### 26. Low 30: SIL-005 Success on an unmanaged device
 
@@ -1563,11 +1432,6 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 | order by TimeGenerated asc
 ```
 
-**References**
-
-- [Require device compliance with Conditional Access](https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-all-users-device-compliance)
-- [What is device identity in Microsoft Entra ID?](https://learn.microsoft.com/en-us/entra/identity/devices/overview)
-
 ### 27. Low 30: SIL-005 Success on an unmanaged device
 
 **User:** user-06 · **When:** 2026-11-05 09:47 UTC · **Confidence:** medium
@@ -1622,11 +1486,6 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 | project TimeGenerated, Table, UserPrincipalName, IPAddress, AutonomousSystemNumber, Location, AppDisplayName, ResourceDisplayName, ClientAppUsed, UserAgent, ResultType, ResultDescription, AuthenticationRequirement, ConditionalAccessStatus, SessionId, CorrelationId, UniqueTokenIdentifier
 | order by TimeGenerated asc
 ```
-
-**References**
-
-- [Require device compliance with Conditional Access](https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-all-users-device-compliance)
-- [What is device identity in Microsoft Entra ID?](https://learn.microsoft.com/en-us/entra/identity/devices/overview)
 
 ### 28. Low 30: SIL-005 Success on an unmanaged device
 
@@ -1683,11 +1542,6 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 | order by TimeGenerated asc
 ```
 
-**References**
-
-- [Require device compliance with Conditional Access](https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-all-users-device-compliance)
-- [What is device identity in Microsoft Entra ID?](https://learn.microsoft.com/en-us/entra/identity/devices/overview)
-
 ### 29. Low 30: SIL-005 Success on an unmanaged device
 
 **User:** user-05 · **When:** 2026-11-06 06:10 UTC to 2026-11-06 06:50 UTC · **Confidence:** medium
@@ -1743,11 +1597,6 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 | order by TimeGenerated asc
 ```
 
-**References**
-
-- [Require device compliance with Conditional Access](https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-all-users-device-compliance)
-- [What is device identity in Microsoft Entra ID?](https://learn.microsoft.com/en-us/entra/identity/devices/overview)
-
 ## Informational
 
 | Rule | User | When | Summary |
@@ -1797,6 +1646,6 @@ union withsource=Table SigninLogs, AADNonInteractiveUserSignInLogs
 
 ---
 
-SignInLens describes patterns in the exported logs. It doesn't prove a compromise or rule one out: no findings doesn't mean nothing happened. Provided as is, without warranty.
+SignInLens describes patterns in the exported logs. It proves nothing either way: no findings doesn't mean nothing happened. Provided as is, without warranty.
 
 Not affiliated with or endorsed by Microsoft.

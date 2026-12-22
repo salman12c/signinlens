@@ -226,7 +226,7 @@ export const sessionHop: CodeRule = {
           `Session ${session.sessionId ?? session.key} for ${session.user} was active from ${list(networks)} across ${list(countries) || 'unknown countries'}. ` +
           `Activity from ${a.label} (${a.country ?? '?'}) ran ${fmtRange(a.from, a.to)}, and from ${b.label} (${b.country ?? '?'}) ${fmtRange(b.from, b.to)}: ` +
           `${b.from <= a.to ? 'the two overlap' : `only ${fmtDuration(b.from - a.to)} apart`}. ` +
-          'A session moving between networks this quickly is consistent with the token being used in two places at once, and also with Wi-Fi to mobile roaming or a VPN being switched on. Compare the devices and user agents on each side.',
+          'A session moving between networks this quickly is consistent with the token being used in two places at once, and also with Wi-Fi to mobile roaming or a VPN being switched on.',
         evidence: [
           { label: 'Session ID', value: session.sessionId ?? session.key },
           { label: 'Networks', value: list(networks, 6) },

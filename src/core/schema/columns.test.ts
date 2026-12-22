@@ -116,6 +116,9 @@ describe('signinKindFromFileName', () => {
     expect(signinKindFromFileName('NonInteractiveSignIns_AuthDetails_2026-12-19.csv')).toBe(
       'noninteractive',
     );
+    expect(signinKindFromFileName('noninteractive.csv')).toBe('noninteractive');
+    expect(signinKindFromFileName('Contoso non-interactive nov.csv')).toBe('noninteractive');
+    expect(signinKindFromFileName('interactive.csv')).toBe('interactive');
     expect(signinKindFromFileName('export.csv')).toBeNull();
   });
 });

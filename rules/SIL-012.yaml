@@ -23,7 +23,7 @@ description: A successful interactive sign-in whose user agent belongs to a scri
   or Microsoft app.
 falsePositives:
   - Administrators and developers who script against Microsoft Graph or Azure.
-  - Automation running under a user account (better moved to a service principal).
+  - Automation running under a user account.
 references:
   - title: 'MITRE ATT&CK T1059: Command and Scripting Interpreter'
     url: https://attack.mitre.org/techniques/T1059/

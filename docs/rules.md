@@ -141,7 +141,7 @@ Successful interactive sign-in from a network that people do not usually sit on:
 
 - **Needs:** any of "Autonomous system number", "IP address"
 - **Score responds to:** torExit (+20), newCountry (+15), sensitiveApp (+10), unmanagedDevice (+10), ztnaEgress (-30), privacyRelay (-20), allowlisted (-40)
-- **False positives:** Corporate VPNs and egress hosted in a cloud (load your egress ranges into the allowlist). Staff who use a personal VPN service.
+- **False positives:** Corporate VPNs and egress hosted in a cloud, when their ranges aren't on the trusted networks list. Staff who use a personal VPN service.
 - **References:** [Conditional Access: using network signals](https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-assignment-network) · [MITRE ATT&CK T1090: Proxy](https://attack.mitre.org/techniques/T1090/) · [MITRE ATT&CK T1090.003: Multi-hop Proxy](https://attack.mitre.org/techniques/T1090/003/)
 
 ### SIL-008
@@ -196,7 +196,7 @@ A successful interactive sign-in whose user agent belongs to a script, HTTP libr
 
 - **Needs:** all of "User agent", "Status"
 - **Score responds to:** sensitiveApp (+10), unmanagedDevice (+10), hostingNetwork (+15), torExit (+20), newCountry (+15), ztnaEgress (-30), privacyRelay (-20), allowlisted (-40)
-- **False positives:** Administrators and developers who script against Microsoft Graph or Azure. Automation running under a user account (better moved to a service principal).
+- **False positives:** Administrators and developers who script against Microsoft Graph or Azure. Automation running under a user account.
 - **References:** [MITRE ATT&CK T1059: Command and Scripting Interpreter](https://attack.mitre.org/techniques/T1059/) · [MITRE ATT&CK T1078.004: Cloud Accounts](https://attack.mitre.org/techniques/T1078/004/)
 
 ### SIL-013

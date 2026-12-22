@@ -135,7 +135,6 @@ describe('rules on the synthetic scenarios (allowlist loaded)', async () => {
       expect(text, f.id).not.toMatch(/\bcompromised?\b|\bmalicious\b|\{\w+\}|undefined|NaN/i);
       expect(f.summary.length, f.id).toBeGreaterThan(10);
       expect(f.explanation.length, f.id).toBeGreaterThan(40);
-      expect(f.references.length, f.id).toBeGreaterThan(0);
       expect(f.evidence.length, f.id).toBeGreaterThan(0);
       expect(f.pivot.from, f.id).not.toBeNull();
     }

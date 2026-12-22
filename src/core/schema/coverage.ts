@@ -240,7 +240,7 @@ export function analyseFile(fileName: string, headers: readonly string[], slot: 
     issues.push({
       level: 'warning',
       code: 'slot-mismatch',
-      message: `${fileName} looks like a ${SLOT_LABEL[nameHint].toLowerCase()} export but was added to the ${SLOT_LABEL[slot]} slot. Both exports have the same columns, so SignInLens can't tell for sure; move it if this was a mistake.`,
+      message: `${fileName} looks like a ${SLOT_LABEL[nameHint].toLowerCase()} export but was added as ${SLOT_LABEL[slot].toLowerCase()}. Both exports have the same columns, so nothing else in the file can tell them apart.`,
     });
   }
 
